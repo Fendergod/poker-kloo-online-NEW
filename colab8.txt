@@ -1,0 +1,399 @@
+POKER KLOO — СРАВНЕНИЕ ТРЁХ ВЕРСИЙ
+OLD EXE: 161 code blocks
+NEW EXE: 169 code blocks
+PY SOURCE: 127 functions/classes
+
+=== OLD vs NEW ===
+Только OLD:
+  PokerPCApp._redo
+  PokerPCApp._undo
+  SettingsDialog._update_orient_labels
+  SettingsDialog._update_theme_labels
+  _zero_pattern_url
+Только NEW:
+  PokerPCApp._do_auto_step_down
+  PokerPCApp._is_auto_step
+  PokerPCApp._is_key_sound
+  PokerPCApp._play_key_click
+  PokerPCApp._set_auto_step
+  PokerPCApp._set_key_sound
+  PokerPCApp._toggle_key_sound_quick
+  PokerPCApp._toggle_port_kbd_lock
+  SettingsDialog._on_snd_toggled
+  SettingsDialog._on_step_toggled
+  SettingsDialog._update_pair
+  SplashOverlay._open_youtube_and_quit
+  _ensure_click_wavs
+Одинаковые имена, разный байткод:
+  <module>
+  AutoFitLineEdit
+  CellLabel
+  ExitMenuDialog
+  ExitMenuDialog.__init__
+  ImgPadBtn
+  LeaderCongratsDialog
+  LeaderViewOverlay
+  LeadersDialog
+  LeadersDialog.rebuild_rows
+  PokerPCApp
+  PokerPCApp.__init__
+  PokerPCApp._apply_theme
+  PokerPCApp._backspace
+  PokerPCApp._build_portrait_ui
+  PokerPCApp._build_ui
+  PokerPCApp._check_leaderboard
+  PokerPCApp._cycle_street_cell
+  PokerPCApp._enter_leader_view
+  PokerPCApp._has_any_input
+  PokerPCApp._input_char
+  PokerPCApp._input_char.<locals>.<genexpr>
+  PokerPCApp._move
+  PokerPCApp._on_port_cell_click
+  PokerPCApp._rebuild_for_orientation
+  PokerPCApp._recalculate
+  PokerPCApp._select_cell
+  PokerPCApp._toggle_port_kbd
+  PortRoundPngBtn
+  PortRulesOverlay
+  SaveNameDialog
+  SettingsDialog
+  SettingsDialog.__init__
+  SettingsDialog._on_orient_toggled
+  SettingsDialog._on_orient_toggled.<locals>.<lambda>
+  SettingsDialog._on_theme_toggled
+  SlotsDialog
+  SlotsDialog.rebuild_rows
+  SplashOverlay
+  SplashOverlay.close_splash
+  SplashOverlay.mousePressEvent
+  StretchImage
+  StyledDialog
+  ThemeToggleSwitch
+  VectorKeyBtn
+  VectorKeyBtn.mousePressEvent
+  VectorKeyBtn.paintEvent
+
+=== UNDO / REDO / SOUND ===
+
+[undo]
+OLD: PokerPCApp._undo
+NEW: 
+PY: _undo
+
+[redo]
+OLD: PokerPCApp._redo
+NEW: 
+PY: _redo
+
+[beep]
+OLD: 
+NEW: 
+PY: _beep
+
+[sound]
+OLD: 
+NEW: PokerPCApp._is_key_sound, PokerPCApp._set_key_sound, PokerPCApp._toggle_key_sound_quick
+PY: _is_key_sound, _set_key_sound, _toggle_key_sound_quick
+
+[input_char]
+OLD: PokerPCApp._input_char, PokerPCApp._input_char.<locals>.<genexpr>
+NEW: PokerPCApp._input_char, PokerPCApp._input_char.<locals>.<genexpr>
+PY: _input_char
+
+[recalculate]
+OLD: PokerPCApp._recalculate, PokerPCApp._recalculate.<locals>.<genexpr>
+NEW: PokerPCApp._recalculate, PokerPCApp._recalculate.<locals>.<genexpr>
+PY: _recalculate
+
+[leader]
+OLD: LeaderViewOverlay, LeaderViewOverlay.__init__, LeaderViewOverlay.resizeEvent, LeaderViewOverlay.close_view, LeaderCongratsDialog, LeaderCongratsDialog.__init__, LeaderCongratsDialog._play_fanfare, LeaderCongratsDialog.done, LeadersDialog, LeadersDialog.__init__, LeadersDialog.rebuild_rows, LeadersDialog.rebuild_rows.<locals>.<lambda>, LeadersDialog._view_record, LeadersDialog._del_leader, SettingsDialog._open_leaders, AutoFitLineEdit.set_leader_glow, PokerPCApp._leaders_file, PokerPCApp._get_leaders, PokerPCApp._save_leaders, PokerPCApp._delete_leader, PokerPCApp._check_leaderboard, PokerPCApp._check_leaderboard.<locals>.<genexpr>, PokerPCApp._check_leaderboard.<locals>.<lambda>, PokerPCApp._enter_leader_view, PokerPCApp._enter_leader_view.<locals>.<lambda>, PokerPCApp._exit_leader_view
+NEW: LeaderViewOverlay, LeaderViewOverlay.__init__, LeaderViewOverlay.resizeEvent, LeaderViewOverlay.close_view, LeaderCongratsDialog, LeaderCongratsDialog.__init__, LeaderCongratsDialog._play_fanfare, LeaderCongratsDialog.done, LeadersDialog, LeadersDialog.__init__, LeadersDialog.rebuild_rows, LeadersDialog.rebuild_rows.<locals>.<lambda>, LeadersDialog._view_record, LeadersDialog._del_leader, SettingsDialog._open_leaders, AutoFitLineEdit.set_leader_glow, PokerPCApp._leaders_file, PokerPCApp._get_leaders, PokerPCApp._save_leaders, PokerPCApp._delete_leader, PokerPCApp._check_leaderboard, PokerPCApp._check_leaderboard.<locals>.<genexpr>, PokerPCApp._check_leaderboard.<locals>.<lambda>, PokerPCApp._enter_leader_view, PokerPCApp._enter_leader_view.<locals>.<lambda>, PokerPCApp._exit_leader_view
+PY: _save_leaders, _delete_leader, _get_leaders, set_leader_glow, _del_leader, LeaderCongratsDialog, LeadersDialog, _check_leaderboard, LeaderViewOverlay, _leaders_file, _open_leaders, _exit_leader_view, _enter_leader_view
+
+[theme]
+OLD: ThemeToggleSwitch, ThemeToggleSwitch.__init__, ThemeToggleSwitch.mousePressEvent, ThemeToggleSwitch.paintEvent, SettingsDialog._update_theme_labels, SettingsDialog._on_theme_toggled, PokerPCApp._get_theme, PokerPCApp._set_theme, PokerPCApp._toggle_theme_quick, PokerPCApp._apply_theme
+NEW: ThemeToggleSwitch, ThemeToggleSwitch.__init__, ThemeToggleSwitch.mousePressEvent, ThemeToggleSwitch.paintEvent, SettingsDialog._on_theme_toggled, PokerPCApp._get_theme, PokerPCApp._set_theme, PokerPCApp._toggle_theme_quick, PokerPCApp._apply_theme
+PY: _on_theme_toggled, ThemeToggleSwitch, _apply_theme, _toggle_theme_quick, _set_theme, _get_theme
+
+=== ИГРОВЫЕ КОНСТАНТЫ В PY ===
+Assign(
+  targets=[
+    Name(id='VALID_VALUES', ctx=Store())],
+  value=Dict(
+    keys=[
+      Constant(value=0),
+      Constant(value=1),
+      Constant(value=2),
+      Constant(value=3),
+      Constant(value=4),
+      Constant(value=5),
+      Constant(value=6),
+      Constant(value=7),
+      Constant(value=8),
+      Constant(value=9),
+      Constant(value=10),
+      Constant(value=11),
+      Constant(value=12),
+      Constant(value=13),
+      Constant(value=14),
+      Constant(value=15)],
+    values=[
+      Set(
+        elts=[
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=3)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=2)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=1)),
+          Constant(value=0),
+          Constant(value=1),
+          Constant(value=2)]),
+      Set(
+        elts=[
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=6)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=4)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=2)),
+          Constant(value=0),
+          Constant(value=2),
+          Constant(value=4)]),
+      Set(
+        elts=[
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=9)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=6)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=3)),
+          Constant(value=0),
+          Constant(value=3),
+          Constant(value=6)]),
+      Set(
+        elts=[
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=12)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=8)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=4)),
+          Constant(value=0),
+          Constant(value=4),
+          Constant(value=8)]),
+      Set(
+        elts=[
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=15)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=10)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=5)),
+          Constant(value=0),
+          Constant(value=5),
+          Constant(value=10)]),
+      Set(
+        elts=[
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=18)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=12)),
+          UnaryOp(
+            op=USub(),
+            operand=Constant(value=6)),
+          Constant(value=0),
+          Constant(value=6),
+          Constant(value=12)]),
+      Set(
+        elts=[
+          Constant(value=0),
+          Constant(value=2),
+          Constant(value=4),
+          Constant(value=6),
+          Constant(value=8),
+          Constant(value=10),
+          Constant(value=12),
+          Constant(value=16),
+          Constant(value=20),
+          Constant(value=24)]),
+      Set(
+        elts=[
+          Constant(value=0),
+          Constant(value=6),
+          Constant(value=8),
+          Constant(value=10),
+          Constant(value=12),
+          Constant(value=14),
+          Constant(value=16),
+          Constant(value=18),
+          Constant(value=20),
+          Constant(value=22),
+          Constant(value=24),
+          Constant(value=28),
+          Constant(value=32),
+          Constant(value=36),
+          Constant(value=40),
+          Constant(value=44)]),
+      Set(
+        elts=[
+          Constant(value=0),
+          Constant(value=3),
+          Constant(value=6),
+          Constant(value=9),
+          Constant(value=12),
+          Constant(value=15),
+          Constant(value=18),
+          Constant(value=24),
+          Constant(value=30),
+          Constant(value=36)]),
+      Set(
+        elts=[
+          Constant(value=0),
+          Constant(value=4),
+          Constant(value=8),
+          Constant(value=12),
+          Constant(value=16),
+          Constant(value=20),
+          Constant(value=24),
+          Constant(value=32),
+          Constant(value=40),
+          Constant(value=48)]),
+      Set(
+        elts=[
+          Constant(value=0),
+          Constant(value=7),
+          Constant(value=8),
+          Constant(value=9),
+          Constant(value=11),
+          Constant(value=12),
+          Constant(value=13),
+          Constant(value=14),
+          Constant(value=15),
+          Constant(value=16),
+          Constant(value=17),
+          Constant(value=18),
+          Constant(value=19),
+          Constant(value=21),
+          Constant(value=22),
+          Constant(value=23),
+          Constant(value=24),
+          Constant(value=26),
+          Constant(value=27),
+          Constant(value=28),
+          Constant(value=30),
+          Constant(value=32),
+          Constant(value=34),
+          Constant(value=36),
+          Constant(value=38),
+          Constant(value=42),
+          Constant(value=44),
+          Constant(value=46),
+          Constant(value=48),
+          Constant(value=52),
+          Constant(value=54),
+          Constant(value=56)]),
+      Set(
+        elts=[
+          Constant(value=0),
+          Constant(value=15),
+          Constant(value=30)]),
+      Set(
+        elts=[
+          Constant(value=0),
+          Constant(value=20),
+          Constant(value=40)]),
+      Set(
+        elts=[
+          Constant(value=0),
+          Constant(value=50),
+          Constant(value=60),
+          Constant(value=70),
+          Constant(value=80),
+          Constant(value=90),
+          Constant(value=100),
+          Constant(value=120),
+          Constant(value=140),
+          Constant(value=160),
+          Constant(value=180),
+          Constant(value=200)]),
+      Call(
+        func=Name(id='set'),
+        args=[
+          BinOp(
+            left=List(
+              elts=[
+                Constant(value=0)]),
+            op=Add(),
+            right=Call(
+              func=Name(id='list'),
+              args=[
+                Call(
+                  func=Name(id='range'),
+                  args=[
+                    Constant(value=5),
+                    Constant(value=61)])]))]),
+      Call(
+        func=Name(id='set'),
+        args=[
+          BinOp(
+            left=List(
+              elts=[
+                Constant(value=0)]),
+            op=Add(),
+            right=Call(
+              func=Name(id='list'),
+              args=[
+                Call(
+                  func=Name(id='range'),
+                  args=[
+                    Constant(value=5),
+                    Constant(value=61)])]))])]))
+Assign(
+  targets=[
+    Name(id='MAX_GAME_VALUES', ctx=Store())],
+  value=Dict(
+    keys=[
+      Constant(value=6),
+      Constant(value=7),
+      Constant(value=8),
+      Constant(value=9),
+      Constant(value=10),
+      Constant(value=11),
+      Constant(value=12),
+      Constant(value=13),
+      Constant(value=14),
+      Constant(value=15)],
+    values=[
+      Constant(value=24),
+      Constant(value=44),
+      Constant(value=36),
+      Constant(value=48),
+      Constant(value=56),
+      Constant(value=30),
+      Constant(value=40),
+      Constant(value=200),
+      Constant(value=60),
+      Constant(value=60)]))
+
+=== ФАЙЛЫ ===
+poker_pc.pyc: 177168 bytes
+poker_pc.pyc: 192713 bytes
+poker_pc.py: 101944 bytes

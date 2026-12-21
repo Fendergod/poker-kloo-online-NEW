@@ -1,0 +1,61 @@
+  Installing build dependencies ... done
+  Getting requirements to build wheel ... done
+  Preparing metadata (pyproject.toml) ... done
+ERROR: Cannot install decompyle3==3.7.4, decompyle3==3.7.5, decompyle3==3.7.6, decompyle3==3.7.7, decompyle3==3.8.0, decompyle3==3.9.0, decompyle3==3.9.1, decompyle3==3.9.2, decompyle3==3.9.3 and pyinstxtractor-ng==2026.7.3 because these package versions have conflicting dependencies.
+ERROR: ResolutionImpossible: for help visit https://pip.pypa.io/en/latest/topics/dependency-resolution/#dealing-with-dependency-conflicts
+[+] Processing /content/Poker.exe
+[+] Pyinstaller version: 2.1+
+[+] Python version: 3.15
+[+] Length of package: 67845358 bytes
+[+] Found 206 files in CArchive
+[+] Beginning extraction...please standby
+[!] Warning: struct.pyc already exists, saving as struct_c95bdd6a-55d5-4cd5-b220-ea4684d91741.pyc
+[!] Warning: pyimod01_archive.pyc already exists, saving as pyimod01_archive_23986d0d-7460-4d57-b938-dee121852584.pyc
+[!] Warning: pyimod02_importers.pyc already exists, saving as pyimod02_importers_3983f27e-f00e-43de-8db2-564d2102b730.pyc
+[!] Warning: pyimod03_ctypes.pyc already exists, saving as pyimod03_ctypes_0cf546fd-0ae0-46e3-88de-baae45b34c8c.pyc
+[!] Warning: pyimod04_pywin32.pyc already exists, saving as pyimod04_pywin32_f2f31e84-a253-4c13-aabd-3beb08eefc98.pyc
+[+] Possible entry point: pyiboot01_bootstrap.pyc
+[!] Warning: pyiboot01_bootstrap.pyc already exists, saving as pyiboot01_bootstrap_c0d8ec24-a262-4727-acd8-7b193c2e8b30.pyc
+[+] Possible entry point: pyi_rth_inspect.pyc
+[!] Warning: pyi_rth_inspect.pyc already exists, saving as pyi_rth_inspect_40f7f186-6355-41e3-95bd-c681c272e121.pyc
+[+] Possible entry point: pyi_rth_pyqt6.pyc
+[!] Warning: pyi_rth_pyqt6.pyc already exists, saving as pyi_rth_pyqt6_8477e07e-49fa-4248-8195-059b31985b8a.pyc
+[+] Possible entry point: pyi_rth_pkgutil.pyc
+[!] Warning: pyi_rth_pkgutil.pyc already exists, saving as pyi_rth_pkgutil_19435dd6-4c41-4dab-a722-3279761447d5.pyc
+[+] Possible entry point: poker_pc.pyc
+[!] Warning: poker_pc.pyc already exists, saving as poker_pc_c7d97e1f-722d-4831-86b6-38a4a8621ae8.pyc
+[!] Warning: VCRUNTIME140.dll already exists, saving as VCRUNTIME140.dll_f5caaa4a-7f0f-45e3-bb00-29658b5cfeed
+[!] Warning: VCRUNTIME140_1.dll already exists, saving as VCRUNTIME140_1.dll_57016b68-e84e-427c-9619-3566c6885022
+[!] Warning: _bz2.pyd already exists, saving as _bz2.pyd_1e2b66e6-6f4c-4328-a693-4afe390a455e
+[!] Warning: _ctypes.pyd already exists, saving as _ctypes.pyd_acae933a-b398-443d-a541-0884d715d2f2
+[!] Warning: _decimal.pyd already exists, saving as _decimal.pyd_376dc8b8-6e40-4ded-8ebc-7618bd3a9091
+[!] Warning: _hashlib.pyd already exists, saving as _hashlib.pyd_d4d2c318-9d7a-49d5-9009-3ec225f5cb95
+[!] Warning: _lzma.pyd already exists, saving as _lzma.pyd_d95b3461-d39f-47e2-aba0-a93023e9e0ae
+[!] Warning: _socket.pyd already exists, saving as _socket.pyd_0d3bbf51-b701-4f27-b9ec-fc74c2c303f9
+[!] Warning: _ssl.pyd already exists, saving as _ssl.pyd_13f5a3de-fac9-4cf9-87c9-145840c0093f
+[!] Warning: _uuid.pyd already exists, saving as _uuid.pyd_0171f864-a038-4509-92fb-1866ccb467e3
+[!] Warning: _wmi.pyd already exists, saving as _wmi.pyd_49c0fa62-190f-4d85-abd3-752d177386b9
+[!] Warning: _zstd.pyd already exists, saving as _zstd.pyd_de22545a-87b9-40a3-8af6-441ce5b17ef7
+[!] Warning: base_library.zip already exists, saving as base_library.zip_cc1c4cb8-f284-4571-9465-8ebd002f77a9
+[!] Warning: dice.ico already exists, saving as dice.ico_cd701836-8a67-422a-b8d4-f24076374aac
+[!] Warning: exit.mp3 already exists, saving as exit.mp3_91662b4d-bc4d-4f66-a8c7-d52ac78e1eab
+[!] Warning: fanfare.mp3 already exists, saving as fanfare.mp3_c878dcb9-a40c-4442-b168-f9c8f35ac177
+[!] Warning: intro.mp3 already exists, saving as intro.mp3_15dd5036-59d3-405f-812d-b1bfafdc535e
+[!] Warning: libcrypto-3.dll already exists, saving as libcrypto-3.dll_ae7a0c78-f5bb-4201-952b-bab29aae0058
+[!] Warning: libffi-8.dll already exists, saving as libffi-8.dll_ec5e32e6-e135-4235-a5cf-2c742d263c20
+[!] Warning: libssl-3.dll already exists, saving as libssl-3.dll_14b0236a-6257-489f-af53-f0dc9e7e01c8
+[!] Warning: pyexpat.pyd already exists, saving as pyexpat.pyd_0b9ed234-f330-4d4b-b285-55802a0cc58d
+[!] Warning: python3.dll already exists, saving as python3.dll_9394accd-c99d-4a53-862d-b5e3771f94b0
+[!] Warning: python315.dll already exists, saving as python315.dll_d5a065f7-4a41-4164-b960-9007e2fe31b1
+[!] Warning: select.pyd already exists, saving as select.pyd_7a8f3e92-2f48-4814-a5a3-f442d09c3e5c
+[!] Warning: splash.png already exists, saving as splash.png_fd7528a5-74a0-42f6-836e-1d43d4ccd400
+[!] Warning: splash_port.png already exists, saving as splash_port.png_eb18ccc2-f466-4f64-aee5-63f7fe39c817
+[!] Warning: splasha.png already exists, saving as splasha.png_3d7fddcd-3067-48d3-acf6-8c17e8d02889
+[!] Warning: unicodedata.pyd already exists, saving as unicodedata.pyd_bbe67f59-9eef-4abb-a599-acba210cdde0
+[!] Warning: winsound.pyd already exists, saving as winsound.pyd_ece53dab-7590-4063-9307-5db0b6a9c24e
+[!] Warning: wow.mp3 already exists, saving as wow.mp3_e1c9737f-100c-430d-a78a-cb5996033925
+[!] Warning: PYZ.pyz already exists, saving as PYZ.pyz_a73ae7eb-13f6-450b-975f-071def39cbda
+[!] Unmarshalling FAILED. Cannot extract PYZ.pyz_a73ae7eb-13f6-450b-975f-071def39cbda. Extracting remaining files.
+[+] Successfully extracted pyinstaller archive: /content/Poker.exe
+
+You can now use a python decompiler on the pyc files within the extracted directory

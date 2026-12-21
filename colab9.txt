@@ -1,0 +1,242 @@
+
+===== OLD EXE =====
+
+Assignment at instruction 295
+  392 LOAD_SMALL_INT           
+  394 SET_ADD                  
+  396 LOAD_SMALL_INT           
+  398 SET_ADD                  
+  400 LOAD_SMALL_INT           
+  402 SET_ADD                  
+  404 LOAD_SMALL_INT           
+  406 SET_ADD                  
+  408 LOAD_SMALL_INT           
+  410 SET_ADD                  
+  412 LOAD_SMALL_INT           
+  414 SET_ADD                  
+  416 LOAD_SMALL_INT           
+  418 SET_ADD                  
+  420 LOAD_SMALL_INT           
+  422 SET_ADD                  
+  424 LOAD_SMALL_INT           
+  426 SET_ADD                  
+  428 LOAD_SMALL_INT           
+  430 SET_ADD                  
+  432 LOAD_SMALL_INT           
+  434 SET_ADD                  
+  436 LOAD_SMALL_INT           
+  438 SET_ADD                  
+  440 LOAD_SMALL_INT           
+  442 SET_ADD                  
+  444 LOAD_SMALL_INT           
+  446 SET_ADD                  
+  448 LOAD_SMALL_INT           
+  450 SET_ADD                  
+  452 LOAD_SMALL_INT           
+  454 SET_ADD                  
+  456 LOAD_SMALL_INT           
+  458 SET_ADD                  
+  460 LOAD_SMALL_INT           
+  462 SET_ADD                  
+  464 LOAD_SMALL_INT           
+  466 SET_ADD                  
+  468 LOAD_SMALL_INT           
+  470 SET_ADD                  
+  472 LOAD_SMALL_INT           
+  474 SET_ADD                  
+  476 LOAD_SMALL_INT           
+  478 SET_ADD                  
+  480 LOAD_SMALL_INT           
+  482 SET_ADD                  
+  484 LOAD_SMALL_INT           
+  486 SET_ADD                  
+  488 LOAD_SMALL_INT           
+  490 SET_ADD                  
+  492 LOAD_SMALL_INT           
+  494 SET_ADD                  
+  496 MAP_ADD                  
+  498 LOAD_SMALL_INT           
+  500 BUILD_SET                
+  502 LOAD_CONST               frozenset({0, 30, 15})
+  504 SET_UPDATE               
+  506 MAP_ADD                  
+  508 LOAD_SMALL_INT           
+  510 BUILD_SET                
+  512 LOAD_CONST               frozenset({0, 40, 20})
+  514 SET_UPDATE               
+  516 MAP_ADD                  
+  518 LOAD_SMALL_INT           
+  520 BUILD_SET                
+  522 LOAD_CONST               frozenset({0, 160, 100, 70, 200, 140, 80, 50, 180, 120, 90, 60})
+  524 SET_UPDATE               
+  526 MAP_ADD                  
+  528 LOAD_SMALL_INT           
+  530 LOAD_NAME                set
+  532 PUSH_NULL                
+  534 LOAD_SMALL_INT           
+  536 BUILD_LIST               
+  538 LOAD_NAME                list
+  540 PUSH_NULL                
+  542 LOAD_NAME                range
+  544 PUSH_NULL                
+  546 LOAD_SMALL_INT           
+  548 LOAD_SMALL_INT           
+  550 CALL                     
+  558 CALL                     
+  566 BINARY_OP                +
+  578 CALL                     
+  586 MAP_ADD                  
+  588 LOAD_SMALL_INT           
+  590 LOAD_NAME                set
+  592 PUSH_NULL                
+  594 LOAD_SMALL_INT           
+  596 BUILD_LIST               
+  598 LOAD_NAME                list
+  600 PUSH_NULL                
+  602 LOAD_NAME                range
+  604 PUSH_NULL                
+  606 LOAD_SMALL_INT           
+  608 LOAD_SMALL_INT           
+  610 CALL                     
+  618 CALL                     
+  626 BINARY_OP                +
+  638 CALL                     
+  646 MAP_ADD                  
+  648 STORE_NAME               VALID_VALUES
+  650 LOAD_SMALL_INT           
+  652 LOAD_SMALL_INT           
+  654 LOAD_SMALL_INT           
+  656 LOAD_SMALL_INT           
+  658 LOAD_SMALL_INT           
+  660 LOAD_SMALL_INT           
+  662 LOAD_SMALL_INT           
+
+===== NEW EXE =====
+
+Assignment at instruction 322
+  506 SET_ADD                  
+  508 LOAD_SMALL_INT           
+  510 SET_ADD                  
+  512 LOAD_SMALL_INT           
+  514 SET_ADD                  
+  516 LOAD_SMALL_INT           
+  518 SET_ADD                  
+  520 LOAD_SMALL_INT           
+  522 SET_ADD                  
+  524 LOAD_SMALL_INT           
+  526 SET_ADD                  
+  528 LOAD_SMALL_INT           
+  530 SET_ADD                  
+  532 LOAD_SMALL_INT           
+  534 SET_ADD                  
+  536 LOAD_SMALL_INT           
+  538 SET_ADD                  
+  540 LOAD_SMALL_INT           
+  542 SET_ADD                  
+  544 LOAD_SMALL_INT           
+  546 SET_ADD                  
+  548 LOAD_SMALL_INT           
+  550 SET_ADD                  
+  552 LOAD_SMALL_INT           
+  554 SET_ADD                  
+  556 LOAD_SMALL_INT           
+  558 SET_ADD                  
+  560 LOAD_SMALL_INT           
+  562 SET_ADD                  
+  564 LOAD_SMALL_INT           
+  566 SET_ADD                  
+  568 LOAD_SMALL_INT           
+  570 SET_ADD                  
+  572 LOAD_SMALL_INT           
+  574 SET_ADD                  
+  576 LOAD_SMALL_INT           
+  578 SET_ADD                  
+  580 LOAD_SMALL_INT           
+  582 SET_ADD                  
+  584 LOAD_SMALL_INT           
+  586 SET_ADD                  
+  588 LOAD_SMALL_INT           
+  590 SET_ADD                  
+  592 LOAD_SMALL_INT           
+  594 SET_ADD                  
+  596 LOAD_SMALL_INT           
+  598 SET_ADD                  
+  600 LOAD_SMALL_INT           
+  602 SET_ADD                  
+  604 LOAD_SMALL_INT           
+  606 SET_ADD                  
+  608 MAP_ADD                  
+  610 LOAD_SMALL_INT           
+  612 BUILD_SET                
+  614 LOAD_CONST               frozenset({0, 30, 15})
+  616 SET_UPDATE               
+  618 MAP_ADD                  
+  620 LOAD_SMALL_INT           
+  622 BUILD_SET                
+  624 LOAD_CONST               frozenset({0, 40, 20})
+  626 SET_UPDATE               
+  628 MAP_ADD                  
+  630 LOAD_SMALL_INT           
+  632 BUILD_SET                
+  634 LOAD_CONST               frozenset({0, 160, 100, 70, 200, 140, 80, 50, 180, 120, 90, 60})
+  636 SET_UPDATE               
+  638 MAP_ADD                  
+  640 LOAD_SMALL_INT           
+  642 LOAD_NAME                set
+  644 PUSH_NULL                
+  646 LOAD_SMALL_INT           
+  648 BUILD_LIST               
+  650 LOAD_NAME                list
+  652 PUSH_NULL                
+  654 LOAD_NAME                range
+  656 PUSH_NULL                
+  658 LOAD_SMALL_INT           
+  660 LOAD_SMALL_INT           
+  662 LOAD_SMALL_INT           
+  664 CALL                     
+  672 CALL                     
+  680 BINARY_OP                +
+  692 CALL                     
+  700 MAP_ADD                  
+  702 LOAD_SMALL_INT           
+  704 LOAD_NAME                set
+  706 PUSH_NULL                
+  708 LOAD_SMALL_INT           
+  710 BUILD_LIST               
+  712 LOAD_NAME                list
+  714 PUSH_NULL                
+  716 LOAD_NAME                range
+  718 PUSH_NULL                
+  720 LOAD_SMALL_INT           
+  722 LOAD_SMALL_INT           
+  724 CALL                     
+  732 CALL                     
+  740 BINARY_OP                +
+  752 CALL                     
+  760 MAP_ADD                  
+  762 STORE_NAME               VALID_VALUES
+  764 LOAD_SMALL_INT           
+  766 LOAD_SMALL_INT           
+  768 LOAD_SMALL_INT           
+  770 LOAD_SMALL_INT           
+  772 LOAD_SMALL_INT           
+  774 LOAD_SMALL_INT           
+  776 LOAD_SMALL_INT           
+
+===== PYTHON SOURCE =====
+Строка 0: [-3, -2, -1, 0, 1, 2]
+Строка 1: [-6, -4, -2, 0, 2, 4]
+Строка 2: [-9, -6, -3, 0, 3, 6]
+Строка 3: [-12, -8, -4, 0, 4, 8]
+Строка 4: [-15, -10, -5, 0, 5, 10]
+Строка 5: [-18, -12, -6, 0, 6, 12]
+Строка 6: [0, 2, 4, 6, 8, 10, 12, 16, 20, 24]
+Строка 7: [0, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44]
+Строка 8: [0, 3, 6, 9, 12, 15, 18, 24, 30, 36]
+Строка 9: [0, 4, 8, 12, 16, 20, 24, 32, 40, 48]
+Строка 10: [0, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 26, 27, 28, 30, 32, 34, 36, 38, 42, 44, 46, 48, 52, 54, 56]
+Строка 11: [0, 15, 30]
+Строка 12: [0, 20, 40]
+Строка 13: [0, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200]
+Строка 14: [0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60]
+Строка 15: [0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60]
