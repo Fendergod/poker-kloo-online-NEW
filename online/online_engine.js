@@ -292,7 +292,8 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
       }
     });
     if(window.PokerKloo3D&&typeof window.PokerKloo3D.sync==="function"){
-      window.PokerKloo3D.sync(st.dice,st.frz,rolling,d,isFreshGame());
+      const androidDice=/Android/i.test(navigator.userAgent||"");
+      window.PokerKloo3D.sync(st.dice,st.frz,rolling,d,isFreshGame(),androidDice&&foreign);
     }
     if(document.getElementById("onl-roll"))document.getElementById("onl-roll").onclick=roll4s;if(document.getElementById("onl-done"))document.getElementById("onl-done").onclick=passT;
   }
