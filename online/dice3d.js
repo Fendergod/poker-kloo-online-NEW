@@ -68,7 +68,7 @@
     }
     let currentDock=null,lastValues=[1,2,3,4,5],lastFrozen=[false,false,false,false,false],lastBlank=true,animation=null,observer=null,resizeObserver=null,raf=0;
     function setColors(d,frozen,foreign){
-      d.bodyMat.color.setHex(frozen?0xf4f5f7:(foreign?0x8b0000:0x080a0e));
+      d.bodyMat.color.setHex(frozen?0xf4f5f7:(foreign?0xc62828:0x080a0e));
       d.pipMat.color.setHex(frozen?0x080a0e:0xffffff);
     }
     function layout(dock){
