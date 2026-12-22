@@ -292,8 +292,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
       }
     });
     if(window.PokerKloo3D&&typeof window.PokerKloo3D.sync==="function"){
-      const androidDice=/Android/i.test(navigator.userAgent||"");
-      window.PokerKloo3D.sync(st.dice,st.frz,rolling,d,isFreshGame(),androidDice&&foreign);
+      window.PokerKloo3D.sync(st.dice,st.frz,rolling,d,isFreshGame(),foreign);
     }
     if(document.getElementById("onl-roll"))document.getElementById("onl-roll").onclick=roll4s;if(document.getElementById("onl-done"))document.getElementById("onl-done").onclick=passT;
   }
@@ -319,8 +318,9 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     timers.forEach(clearInterval);timers=Array();
     const total=4000,now=Date.now(),elapsed=Math.max(0,now-Number(startedAt||now));
     const use3D=Boolean(window.PokerKloo3D&&typeof window.PokerKloo3D.roll==="function");
+    const myT=slot===st.turn,foreign=(!myT)||(st.dig&&st.rc===0&&!rolling);
     if(use3D){
-      window.PokerKloo3D.roll(fin,st.frz,startedAt,total);
+      window.PokerKloo3D.roll(fin,st.frz,startedAt,total,foreign);
     }else{
       for(let i=0;i<5;i++){
         if(st.frz[i]&&st.rc>1)continue;
@@ -338,7 +338,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
       timers.forEach(clearInterval);timers=Array();
       for(let i=0;i<5;i++)st.dice[i]=fin[i];
       if(use3D){
-        window.PokerKloo3D.sync(fin,st.frz,false,document.getElementById("onl-dice-dock"),false);
+        window.PokerKloo3D.sync(fin,st.frz,false,document.getElementById("onl-dice-dock"),false,foreign);
       }else{
         for(let i=0;i<5;i++){
           const el=document.querySelector(`.onl-die[data-i="${i}"]`);
