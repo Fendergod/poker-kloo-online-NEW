@@ -86,6 +86,10 @@
       const width=Math.max(2,maxX-minX+pad*2),height=Math.max(2,maxY-minY+padTop+padBottom);
       const isPortrait=window.innerHeight>window.innerWidth;
       const isSmallScreen=Math.min(window.innerWidth,window.innerHeight)<700;
+      // Portrait reference: flat grey playing area, no shadows beneath the dice.
+      renderer.shadowMap.enabled=!isPortrait;
+      key.castShadow=!isPortrait;
+      floor.visible=!isPortrait;
       // On a full-screen desktop, move the complete 3D dice layout down by 40 CSS pixels.
       const desktopFullscreen=!isPortrait&&!isSmallScreen&&
         (Boolean(document.fullscreenElement)||(window.screen&&window.outerHeight>=window.screen.height-2&&window.innerHeight>=window.screen.height-2));
