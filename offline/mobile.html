@@ -699,28 +699,16 @@ async function switchAppMode(e){
   }catch(err){alert('ВКЛЮЧИ ИНТЕРНЕТ');}
 }
 function openYouTubeFromSettings(e){if(e)e.stopPropagation();const u='https://youtube.com/@AlexKloo/playlists';if(window.Android&&Android.openUrl){Android.openUrl(u);}else{window.open(u,'_blank','noopener');}}
-function onSplashClick(e) { if (!e.target.closest(".sp-btn") && e.target.id !== "sp-yt") closeSplash(); }
-function closeSplash() { splashVisible = false; stopMusic(); document.getElementById("splash").style.display = "none"; if (window.Android && Android.setOrient) Android.setOrient(getCfg().orient); setTimeout(fitStage, 150); }
-function showSplash() { splashVisible = true; applySplashLayout(getCfg().orient); updateSplashUI(); document.getElementById("splash").style.display = "flex"; playFadeMusic("intro.mp3"); }
-
-function svgIcon(kind) {
-  const c = getCfg();
-  if (kind === "minus") return `<svg width="54%" height="34%" viewBox="0 0 40 16"><rect x="2" y="2" width="36" height="12" fill="none" stroke="#FFF" stroke-width="3.5"/></svg>`;
-  if (kind === "bksp") return `<svg width="58%" height="52%" viewBox="0 0 44 30" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"><polygon points="2,15 13,3 41,3 41,27 13,27"/><line x1="20" y1="10" x2="31" y2="20"/><line x1="31" y1="10" x2="20" y2="20"/></svg>`;
-  if (kind === "up") return `<svg width="50%" height="56%" viewBox="0 0 30 34"><polygon points="15,2 28,15 20,15 20,32 10,32 10,15 2,15" fill="none" stroke="#FFF" stroke-width="3.2"/></svg>`;
-  if (kind === "down") return `<svg width="50%" height="56%" viewBox="0 0 30 34"><polygon points="15,32 28,19 20,19 20,2 10,2 10,19 2,19" fill="none" stroke="#FFF" stroke-width="3.2"/></svg>`;
-  if (kind === "left") return `<svg width="56%" height="50%" viewBox="0 0 34 30"><polygon points="2,15 15,2 15,10 32,10 32,20 15,20 15,28" fill="none" stroke="#FFF" stroke-width="3.2"/></svg>`;
-  if (kind === "right") return `<svg width="56%" height="50%" viewBox="0 0 34 30"><polygon points="32,15 19,2 19,10 2,10 2,20 19,20 19,28" fill="none" stroke="#FFF" stroke-width="3.2"/></svg>`;
-  if (kind === "theme") {
-    const col = c.theme === "dark" ? "#FFF" : "#FFEA00", fill = c.theme === "dark" ? "none" : col;
-    return `<svg width="66%" height="66%" viewBox="0 0 36 36" stroke="${col}" stroke-width="3.2" stroke-linecap="round"><circle cx="18" cy="18" r="7.5" fill="${fill}"/><line x1="18" y1="2" x2="18" y2="6"/><line x1="18" y1="30" x2="18" y2="34"/><line x1="2" y1="18" x2="6" y2="18"/><line x1="30" y1="18" x2="34" y2="18"/><line x1="6.7" y1="6.7" x2="9.5" y2="9.5"/><line x1="26.5" y1="26.5" x2="29.3" y2="29.3"/><line x1="29.3" y1="6.7" x2="26.5" y2="9.5"/><line x1="9.5" y1="26.5" x2="6.7" y2="29.3"/></svg>`;
+function onSplashClick(e) {
+  if (e.target.closest(".sp-btn") || e.target.id === "sp-yt") return;
+  if (!window.__pokerKlooFirstEntryFullscreenDone && !/iPhone|iPod/i.test(navigator.userAgent || "")) {
+    const fsButton = document.getElementById("sp-fs-btn");
+    if (fsButton) {
+      window.__pokerKlooFirstEntryFullscreenDone = true;
+      fsButton.click();
+    }
   }
-  if (kind === "sound") {
-    return c.keySound
-      ? `<svg width="68%" height="68%" viewBox="0 0 38 36" fill="none" stroke="#FFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="4,13 10,13 18,6 18,30 10,23 4,23"/><path d="M23,12 a7,7 0 0,1 0,12"/><path d="M27,8 a12,12 0 0,1 0,20"/></svg>`
-      : `<svg width="68%" height="68%" viewBox="0 0 38 36" fill="none" stroke="#FFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="4,13 10,13 18,6 18,30 10,23 4,23"/><line x1="24" y1="13" x2="33" y2="23" stroke="#FF5252"/><line x1="33" y1="13" x2="24" y2="23" stroke="#FF5252"/></svg>`;
-  }
-  return kind;
+  closeSplash();
 }
 
 
