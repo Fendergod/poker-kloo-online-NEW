@@ -701,13 +701,6 @@ async function switchAppMode(e){
 function openYouTubeFromSettings(e){if(e)e.stopPropagation();const u='https://youtube.com/@AlexKloo/playlists';if(window.Android&&Android.openUrl){Android.openUrl(u);}else{window.open(u,'_blank','noopener');}}
 function onSplashClick(e) {
   if (e.target.closest(".sp-btn") || e.target.id === "sp-yt") return;
-  if (!window.__pokerKlooFirstEntryFullscreenDone && !/iPhone|iPod/i.test(navigator.userAgent || "")) {
-    const fsButton = document.getElementById("sp-fs-btn");
-    if (fsButton) {
-      window.__pokerKlooFirstEntryFullscreenDone = true;
-      fsButton.click();
-    }
-  }
   closeSplash();
 }
 
