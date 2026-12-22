@@ -109,7 +109,6 @@
           if(i===0||i===1)ndc.y-=10/height; // upper pair: additional 5 CSS pixels downward
           else if(i===3||i===4)ndc.y+=40/height; // lower pair: retain 20 CSS pixels upward offset
         }
-        if(isPortrait)ndc.y-=10/height; // tablet portrait: move all five dice 5 CSS pixels downward
         raycaster.setFromCamera(ndc,camera);
         const hit=raycaster.ray.intersectPlane(plane,temp);
         if(!hit)continue;
