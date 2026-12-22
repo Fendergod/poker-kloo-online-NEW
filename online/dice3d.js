@@ -103,6 +103,11 @@
         const r=rects[i];
         ndc.x=((r.left+r.width/2-(minX-pad))/width)*2-1;
         ndc.y=-((r.top+r.height/2-(minY-padTop))/height)*2+1;
+        const isTabletPortrait=isPortrait&&!isSmallScreen;
+        if(isTabletPortrait){
+          ndc.x*=Math.max(.1,(width-40)/width); // 10 CSS pixels less between each neighboring die
+          ndc.y-=10/height; // move the complete row 5 CSS pixels downward
+        }
         if(desktopFullscreen)ndc.y-=68/height; // 34 CSS pixels downward (raised 1px)
         else if(windowedDesktop){
           ndc.y-=80/height; // move all five dice 40 CSS pixels downward
@@ -119,7 +124,7 @@
         const isSmallScreen=Math.min(window.innerWidth,window.innerHeight)<700;
         // Portrait phones: fill more of each narrow cell. Landscape/desktop:
         // leave extra room around the 3D silhouette so cubes do not collide or clip.
-        const fitFactor=isPortrait?(isSmallScreen?1.00:0.92):(isSmallScreen?0.76:0.66);
+        const fitFactor=isPortrait?(isSmallScreen?0.90:0.92):(isSmallScreen?0.76:0.66);
         const size=Math.max(.35,Math.min(2.6,Math.min(r.width,r.height)*fitFactor/pxPerUnit));
         const d=dice[i];d.size=size;d.baseY=size/2;
         d.root.scale.setScalar(size);
