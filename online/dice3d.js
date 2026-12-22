@@ -80,7 +80,7 @@
       const dRect=dock.getBoundingClientRect();
       const minX=Math.min(...rects.map(r=>r.left)),maxX=Math.max(...rects.map(r=>r.right));
       const minY=Math.min(...rects.map(r=>r.top)),maxY=Math.max(...rects.map(r=>r.bottom));
-      const pad=Math.max(8,Math.min(18,Math.min(maxX-minX,maxY-minY)*.12));
+      const pad=Math.max(60,Math.min(72,Math.min(maxX-minX,maxY-minY)*.12));
       const left=minX-dRect.left-pad,top=minY-dRect.top-pad;
       const width=Math.max(2,maxX-minX+pad*2),height=Math.max(2,maxY-minY+pad*2);
       const isPortrait=window.innerHeight>window.innerWidth;
