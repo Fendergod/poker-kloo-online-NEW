@@ -67,8 +67,8 @@
       return new THREE.Quaternion().setFromUnitVectors(face.normal,up);
     }
     let currentDock=null,lastValues=[1,2,3,4,5],lastFrozen=[false,false,false,false,false],lastBlank=true,animation=null,observer=null,resizeObserver=null,raf=0;
-    function setColors(d,frozen){
-      d.bodyMat.color.setHex(frozen?0xf4f5f7:0x080a0e);
+    function setColors(d,frozen,foreign){
+      d.bodyMat.color.setHex(frozen?0xf4f5f7:(foreign?0x8b0000:0x080a0e));
       d.pipMat.color.setHex(frozen?0x080a0e:0xffffff);
     }
     function layout(dock){
@@ -159,7 +159,7 @@
       return layout(dock);
     }
     function render(){if(currentDock&&renderer.domElement.parentElement===currentDock)renderer.render(scene,camera);}
-    function sync(values,frozen,isRolling,dock,blank){
+    function sync(values,frozen,isRolling,dock,blank,foreign){
       if(dock)currentDock=dock;
       if(!currentDock)currentDock=document.getElementById("onl-dice-dock");
       if(!attach(currentDock))return;
@@ -167,7 +167,7 @@
       lastFrozen=Array.from({length:5},(_,i)=>Boolean(frozen&&frozen[i]));
       lastBlank=Boolean(blank);
       for(let i=0;i<5;i++){
-        const d=dice[i];d.value=lastValues[i];setColors(d,lastFrozen[i]);
+        const d=dice[i];d.value=lastValues[i];setColors(d,lastFrozen[i],Boolean(foreign));
         d.pipGroups.forEach(g=>g.visible=!lastBlank);
         const cell=currentDock.querySelector('.onl-die[data-i="'+i+'"]');
         const svg=cell&&cell.querySelector("svg");if(svg)svg.style.visibility="hidden";
