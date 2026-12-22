@@ -120,9 +120,9 @@
         const isIPhone=/iPhone|iPod/i.test(navigator.userAgent||"");
         if(isIPhone){
           // Tighten each neighboring gap by 5 CSS pixels, keeping the center die fixed.
-          const inwardShift=[30,15,0,-15,-30][i];
+          const inwardShift=[20,10,0,-10,-20][i];
           ndc.x+=inwardShift*2/width;
-          ndc.y-=30/height; // move all five dice 15 CSS pixels downward
+          ndc.y-=20/height; // move all five dice 10 CSS pixels downward
         }
         if(desktopFullscreen)ndc.y-=68/height; // 34 CSS pixels downward (raised 1px)
         else if(windowedDesktop){
