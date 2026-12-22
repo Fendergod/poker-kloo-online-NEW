@@ -103,12 +103,6 @@
         const r=rects[i];
         ndc.x=((r.left+r.width/2-(minX-pad))/width)*2-1;
         ndc.y=-((r.top+r.height/2-(minY-padTop))/height)*2+1;
-        // Tablet portrait only: move the two left dice and two right dice 10 CSS px toward the center.
-        // Keep the middle die fixed; leave phone and all landscape layouts unchanged.
-        if(isPortrait&&!isSmallScreen){
-          if(i<2)ndc.x+=20/width;
-          else if(i>2)ndc.x-=20/width;
-        }
         if(desktopFullscreen)ndc.y-=68/height; // 34 CSS pixels downward (raised 1px)
         else if(windowedDesktop){
           ndc.y-=80/height; // move all five dice 40 CSS pixels downward
