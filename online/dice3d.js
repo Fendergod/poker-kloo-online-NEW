@@ -68,8 +68,8 @@
     }
     let currentDock=null,lastValues=[1,2,3,4,5],lastFrozen=[false,false,false,false,false],lastBlank=true,animation=null,observer=null,resizeObserver=null,raf=0;
     function setColors(d,frozen,foreign){
-      d.bodyMat.color.setHex(frozen?0xf4f5f7:(foreign?0xc62828:0x080a0e));
-      d.pipMat.color.setHex(frozen?0x080a0e:0xffffff);
+      d.bodyMat.color.setHex(foreign?0xc62828:(frozen?0xf4f5f7:0x080a0e));
+      d.pipMat.color.setHex(foreign?0xffffff:(frozen?0x080a0e:0xffffff));
     }
     function layout(dock){
       if(!dock)return false;
@@ -178,13 +178,13 @@
       }
       render();
     }
-    function roll(values,frozen,startedAt,duration){
+    function roll(values,frozen,startedAt,duration,foreign){
       const dock=document.getElementById("onl-dice-dock");
-      sync(values,frozen,true,dock,false);
+      sync(values,frozen,true,dock,false,foreign);
       const elapsed=Math.max(0,Date.now()-Number(startedAt||Date.now()));
       const active=[];
       for(let i=0;i<5;i++){
-        const d=dice[i];d.value=Number(values[i])||1;setColors(d,Boolean(frozen&&frozen[i]));
+        const d=dice[i];d.value=Number(values[i])||1;setColors(d,Boolean(frozen&&frozen[i]),Boolean(foreign));
         if(frozen&&frozen[i])continue;
         d.from.copy(d.root.quaternion);d.to.copy(orientationForTop(d.value));
         d.axis.set(Math.random()-.5,Math.random()-.1,Math.random()-.5).normalize();
