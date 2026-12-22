@@ -675,7 +675,19 @@ async function switchAppMode(e){
   }catch(err){alert('ВКЛЮЧИ ИНТЕРНЕТ');}
 }
 function openYouTubeFromSettings(e){if(e)e.stopPropagation();const u='https://youtube.com/@AlexKloo/playlists';if(window.Android&&Android.openUrl){Android.openUrl(u);}else{window.open(u,'_blank','noopener');}}
-function onSplashClick(e) { if (!e.target.closest(".sp-btn") && e.target.id !== "sp-yt") closeSplash(); }
+let desktopFirstEntryFullscreenDone = false;
+function onSplashClick(e) {
+  if (e.target.closest(".sp-btn") || e.target.id === "sp-yt") return;
+  const isDesktopNoTouch = !("ontouchstart" in window) && !(navigator.maxTouchPoints > 0);
+  if (isDesktopNoTouch && !desktopFirstEntryFullscreenDone) {
+    const fsButton = document.getElementById("sp-fs-btn");
+    if (fsButton) {
+      desktopFirstEntryFullscreenDone = true;
+      fsButton.click();
+    }
+  }
+  closeSplash();
+}
 function closeSplash() { splashVisible = false; stopMusic(); document.getElementById("splash").style.display = "none"; if (window.Android && Android.setOrient) Android.setOrient(getCfg().orient); setTimeout(fitStage, 150); }
 function showSplash() { splashVisible = true; applySplashLayout(getCfg().orient); updateSplashUI(); document.getElementById("splash").style.display = "flex"; playFadeMusic("intro.mp3"); }
 
