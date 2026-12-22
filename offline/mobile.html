@@ -1151,6 +1151,15 @@ window.onAndroidBack = function() {
 };
 loadAuto(); const initO = getCfg().orient; if (window.Android && Android.setOrient) Android.setOrient(initO); applySplashLayout(initO); buildUI(); updateSplashUI(); playFadeMusic("intro.mp3");
 
+// Android WebView иногда не перерисовывает SVG заставки при первом построении DOM.
+// Повторно устанавливаем иконку после первого кадра и полной загрузки страницы.
+(function ensureInitialSplashMuteIcon(){
+  const refresh = () => { if (document.getElementById("sp-mute")) updateSplashUI(); };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => requestAnimationFrame(refresh));
+  window.addEventListener("load", refresh, { once: true });
+  window.addEventListener("pageshow", refresh);
+})();
+
 lastR = 0; lastC = 0;
 let gameAwarded = false, lastAwardedGrid = "", _portTapTimer = null;
 
