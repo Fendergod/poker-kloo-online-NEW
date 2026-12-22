@@ -87,6 +87,16 @@
       const isPortrait=window.innerHeight>window.innerWidth;
       const isSmallScreen=Math.min(window.innerWidth,window.innerHeight)<700;
       const tabletPortrait=isPortrait&&!isSmallScreen;
+      // Tablet portrait: match the exact camera angle used by test/html-1.html.
+      // Keep phone, landscape and desktop camera settings unchanged.
+      if(tabletPortrait){
+        const narrowViewport=window.innerWidth<600;
+        camera.position.set(0,narrowViewport?14.0:12.5,narrowViewport?8.2:7.2);
+        camera.lookAt(0,.35,0);
+      }else{
+        camera.position.set(0,11.5,8.5);
+        camera.lookAt(0,0,0);
+      }
       const tabletPortraitDown=new THREE.Vector3(0,-1,0).applyQuaternion(camera.quaternion);
       tabletPortraitDown.y=0;
       tabletPortraitDown.normalize();
