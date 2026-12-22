@@ -678,11 +678,10 @@ function openYouTubeFromSettings(e){if(e)e.stopPropagation();const u='https://yo
 let desktopFirstEntryFullscreenDone = false;
 function onSplashClick(e) {
   if (e.target.closest(".sp-btn") || e.target.id === "sp-yt") return;
-  const isDesktopNoTouch = !("ontouchstart" in window) && !(navigator.maxTouchPoints > 0);
-  if (isDesktopNoTouch && !desktopFirstEntryFullscreenDone) {
+  if (!window.__pokerKlooFirstEntryFullscreenDone && !/iPhone|iPod/i.test(navigator.userAgent || "")) {
     const fsButton = document.getElementById("sp-fs-btn");
     if (fsButton) {
-      desktopFirstEntryFullscreenDone = true;
+      window.__pokerKlooFirstEntryFullscreenDone = true;
       fsButton.click();
     }
   }
