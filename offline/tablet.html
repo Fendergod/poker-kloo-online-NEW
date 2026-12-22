@@ -658,6 +658,10 @@ function openYouTube(e) { e.stopPropagation(); stopMusic(); const u = "https" + 
 
 async function switchAppMode(e){
   if(e)e.stopPropagation();
+  const modeToggle=e?.currentTarget||document.getElementById("app-mode-toggle");
+  const clickedSide=e?.target?.closest(".mode-side");
+  const modeSides=modeToggle?.querySelectorAll(".mode-side");
+  if(clickedSide&&modeSides&&clickedSide===modeSides[0])return;
   if(!navigator.onLine){alert('ВКЛЮЧИ ИНТЕРНЕТ');return;}
   try{
     const controller=new AbortController();
