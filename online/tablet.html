@@ -1750,16 +1750,16 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
 </script>
 
 <style id="tablet-portrait-dice-spacing">
-/* Tablet portrait only: move the outer four dice cells 10px toward the center.
+/* Tablet portrait only: move the outer four dice cells 20px toward the center.
    The 3D renderer reads these transformed cell positions; its scene math is untouched. */
 @media (orientation: portrait) {
   #stage.port #onl-dice-dock .onl-die[data-i="0"],
   #stage.port #onl-dice-dock .onl-die[data-i="1"] {
-    transform: translateX(10px) !important;
+    transform: translateX(20px) !important;
   }
   #stage.port #onl-dice-dock .onl-die[data-i="3"],
   #stage.port #onl-dice-dock .onl-die[data-i="4"] {
-    transform: translateX(-10px) !important;
+    transform: translateX(-20px) !important;
   }
 }
 </style>
