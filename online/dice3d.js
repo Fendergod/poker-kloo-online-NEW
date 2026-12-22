@@ -135,7 +135,7 @@
         // leave extra room around the 3D silhouette so cubes do not collide or clip.
         const fitFactor=isPortrait?(isSmallScreen?1.00:0.92):(isSmallScreen?0.76:0.66);
         const isIPhone=/iPhone|iPod/i.test(navigator.userAgent||"");
-        const size=Math.max(.35,Math.min(2.6,Math.min(r.width,r.height)*fitFactor*(isIPhone?0.8:1)/pxPerUnit));
+        const size=Math.max(.35,Math.min(2.6,Math.min(r.width,r.height)*fitFactor/pxPerUnit))*(isIPhone?0.8:1);
         const d=dice[i];d.size=size;d.baseY=size/2;
         d.root.scale.setScalar(size);
         const portraitDrop=tabletPortrait?25/pxPerUnit:0;
