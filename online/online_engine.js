@@ -367,15 +367,20 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
   function showGameNotice(message){
     const host=document.fullscreenElement||document.webkitFullscreenElement||document.body;
     let node=document.getElementById("onl-game-notice");
-    if(!node){node=document.createElement("div");node.id="onl-game-notice";node.style.cssText="position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;max-width:min(90vw,520px);box-sizing:border-box;padding:13px 20px;border:2px solid #F5D77F;border-radius:12px;background:rgba(25,25,25,.96);color:#fff;font:600 16px/1.35 Arial,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .15s ease";host.appendChild(node);}else if(node.parentElement!==host){host.appendChild(node);}
+    if(!node){node=document.createElement("div");node.id="onl-game-notice";node.style.cssText="position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;max-width:min(90vw,520px);box-sizing:border-box;padding:13px 20px;border:2px solid #F5D77F;border-radius:12px;background:rgba(25,25,25,.96);color:#fff;font:600 16px/1.35 Arial,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .15s ease";}
+    if(node.parentElement!==host)host.appendChild(node);
     node.textContent=message;node.style.opacity="1";
     if(gameNoticeTimer)clearTimeout(gameNoticeTimer);
     gameNoticeTimer=setTimeout(()=>{node.style.opacity="0";setTimeout(()=>node.remove(),180);},2300);
   }
+  ["fullscreenchange","webkitfullscreenchange"].forEach(eventName=>document.addEventListener(eventName,()=>{
+    const node=document.getElementById("onl-game-notice");
+    if(node){const host=document.fullscreenElement||document.webkitFullscreenElement||document.body;if(node.parentElement!==host)host.appendChild(node);}
+  }));
   async function passT(){
     if(rolling||passing)return;
     if(st&&slot===st.turn&&st.dig){
-      if(st.rc<=0)return alert("Сначала сделайте бросок!");
+      if(st.rc<=0){showGameNotice("Сначала сделайте бросок!");return;}
       let filled=[];for(let rr=0;rr<16;rr++){for(let cc=slot*3;cc<slot*3+3;cc++){const bV=(window.turnBaseGrid&&window.turnBaseGrid[rr])?window.turnBaseGrid[rr][cc].trim():"";if(bV===""&&grid[rr][cc].trim()!=="")filled.push({r:rr,c:cc});}}
       if(filled.length===0){showGameNotice("Сначала запишите очки в свою колонку!");return;}
       const kp=(edCell&&filled.some(x=>x.r===edCell.r&&x.c===edCell.c))?edCell:filled[filled.length-1];
