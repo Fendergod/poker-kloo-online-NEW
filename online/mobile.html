@@ -726,6 +726,9 @@ function openYouTubeFromSettings(e) { openYouTube(e); }
 function switchAppMode(e){
   if(e)e.stopPropagation();
   const toggle=document.getElementById("app-mode-toggle");
+  const clickedSide=e?.target?.closest(".mode-side");
+  const modeSides=toggle?.querySelectorAll(".mode-side");
+  if(clickedSide&&modeSides&&clickedSide===modeSides[1])return;
   if(toggle){toggle.classList.remove("is-online");toggle.querySelectorAll(".mode-side")[0]?.classList.add("active");toggle.querySelectorAll(".mode-side")[1]?.classList.remove("active");toggle.setAttribute("aria-pressed","false");}
   setTimeout(()=>{location.href="../offline/mobile.html?from=online";},180);
 }
