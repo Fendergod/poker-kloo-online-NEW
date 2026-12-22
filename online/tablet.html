@@ -1754,19 +1754,19 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
    CSS-only positioning; the 3D renderer and all other layouts stay untouched. */
 @media (orientation: portrait) {
   #stage.port #onl-dice-dock .onl-die[data-i="0"] {
-    transform: translateX(50px) !important;
+    transform: translate(50px, 5px) !important;
   }
   #stage.port #onl-dice-dock .onl-die[data-i="1"] {
-    transform: translateX(25px) !important;
+    transform: translate(25px, 5px) !important;
   }
   #stage.port #onl-dice-dock .onl-die[data-i="2"] {
-    transform: none !important;
+    transform: translateY(5px) !important;
   }
   #stage.port #onl-dice-dock .onl-die[data-i="3"] {
-    transform: translateX(-25px) !important;
+    transform: translate(-25px, 5px) !important;
   }
   #stage.port #onl-dice-dock .onl-die[data-i="4"] {
-    transform: translateX(-50px) !important;
+    transform: translate(-50px, 5px) !important;
   }
 }
 </style>
