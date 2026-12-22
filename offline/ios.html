@@ -735,7 +735,7 @@ function updateSplashUI() {
 function toggleSplashMute(e) { e.stopPropagation(); const c = setCfg({muted: !getCfg().muted}); updateSplashUI(); if (c.muted) stopMusic(); else playFadeMusic("intro.mp3"); }
 function openYouTube(e) { e.stopPropagation(); stopMusic(); const u = "https" + String.fromCharCode(58,47,47) + "youtube.com" + String.fromCharCode(47,64) + "AlexKloo" + String.fromCharCode(47) + "playlists"; if (window.Android && Android.openUrl) Android.openUrl(u); else window.open(u, "_blank"); setTimeout(() => { if (window.Android && Android.exitApp) Android.exitApp(); }, 350); }
 
-async function switchAppMode(e){
+async async function switchAppMode(e){
   if(e)e.stopPropagation();
   if(!navigator.onLine){alert('ВКЛЮЧИ ИНТЕРНЕТ');return;}
   try{
