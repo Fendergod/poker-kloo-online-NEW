@@ -117,8 +117,11 @@
         const r=rects[i];
         ndc.x=((r.left+r.width/2-(minX-pad))/width)*2-1;
         ndc.y=-((r.top+r.height/2-(minY-padTop))/height)*2+1;
-        const isIPhone=/iPhone|iPod/i.test(navigator.userAgent||"");
-        if(isIPhone){
+        const userAgent=navigator.userAgent||"";
+        const isIPhone=/iPhone|iPod/i.test(userAgent);
+        const isAndroidPhone=/Android/i.test(userAgent)&&Math.min(window.innerWidth,window.innerHeight)<700;
+        const isTargetPhone=isIPhone||isAndroidPhone;
+        if(isTargetPhone){
           // Tighten each neighboring gap by 5 CSS pixels, keeping the center die fixed.
           const inwardShift=[20,10,0,-10,-20][i];
           ndc.x+=inwardShift*2/width;
@@ -141,7 +144,7 @@
         // Portrait phones: fill more of each narrow cell. Landscape/desktop:
         // leave extra room around the 3D silhouette so cubes do not collide or clip.
         const fitFactor=isPortrait?(isSmallScreen?1.00:0.92):(isSmallScreen?0.76:0.66);
-        const size=Math.max(.35,Math.min(2.6,Math.min(r.width,r.height)*fitFactor/pxPerUnit))*(isIPhone?0.8:1);
+        const size=Math.max(.35,Math.min(2.6,Math.min(r.width,r.height)*fitFactor/pxPerUnit))*(isTargetPhone?0.8:1);
         const d=dice[i];d.size=size;d.baseY=size/2;
         d.root.scale.setScalar(size);
         const portraitDrop=tabletPortrait?25/pxPerUnit:0;
