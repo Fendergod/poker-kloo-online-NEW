@@ -89,6 +89,7 @@
       // On a full-screen desktop, move the complete 3D dice layout down by 40 CSS pixels.
       const desktopFullscreen=!isPortrait&&!isSmallScreen&&
         (Boolean(document.fullscreenElement)||(window.screen&&window.innerHeight>=window.screen.height*.85));
+      const windowedDesktop=!desktopFullscreen&&!isPortrait&&!isSmallScreen;
       const canvas=renderer.domElement;
       canvas.style.left=left+"px";canvas.style.top=top+"px";
       canvas.style.width=width+"px";canvas.style.height=height+"px";
@@ -99,6 +100,10 @@
         ndc.x=((r.left+r.width/2-(minX-pad))/width)*2-1;
         ndc.y=-((r.top+r.height/2-(minY-padTop))/height)*2+1;
         if(desktopFullscreen)ndc.y-=80/height; // 40 CSS pixels downward
+        else if(windowedDesktop){
+          if(i===0||i===1)ndc.y-=10/height; // upper pair: 5 CSS pixels downward
+          else if(i===3||i===4)ndc.y+=40/height; // lower pair: 20 CSS pixels upward
+        }
         raycaster.setFromCamera(ndc,camera);
         const hit=raycaster.ray.intersectPlane(plane,temp);
         if(!hit)continue;
