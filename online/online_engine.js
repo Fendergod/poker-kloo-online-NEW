@@ -3,7 +3,7 @@
   let UID="",MY_NAME="",savedNick="";
   try{UID=localStorage.getItem("pk_uid")||"";MY_NAME=(localStorage.getItem("pk_myname")||"").slice(0,7);savedNick=(localStorage.getItem("pk_nick")||MY_NAME||"").slice(0,7);}catch(e){}
   if(!UID){UID="u_"+Math.random().toString(36).slice(2,10);try{localStorage.setItem("pk_uid",UID);}catch(e){}}
-  let slot=-1,st=null,edCell=null,rolling=false,timers=Array(),hash="",lock=false,fieldVisible=true,pendingWrite=Promise.resolve(),freezeQueue=Promise.resolve(),freezeServerState=null,lastSeenRollSeq=null;
+  let slot=-1,st=null,edCell=null,rolling=false,timers=Array(),hash="",lock=false,fieldVisible=true,pendingWrite=Promise.resolve(),freezeQueue=Promise.resolve(),freezeServerState=null,freezePending=0,lastSeenRollSeq=null;
   const defSt=()=>({grid:Array.from({length:16},()=>Array(12).fill("")),players:["ИГРОК-1","ИГРОК-2","ИГРОК-3","ИГРОК-4"],seats:[null,null,null,null],turn:0,dig:true,dice:[1,2,3,4,5],firstDice:null,frz:[false,false,false,false,false],rc:0,rEnd:0,spd:[1,1,1,1,1],diceOwner:null,ts:Date.now()});
   // All critical room transitions use Firebase ETag compare-and-swap.
   async function mutateRoom(mutator, attempts=8){
@@ -287,7 +287,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     d.querySelectorAll(".onl-die").forEach(el=>el.onpointerdown=async e=>{
       e.preventDefault();e.stopPropagation();
       if(myT&&!rolling&&st.rc>0&&st.rc<3){
-        const i=+el.dataset.i,desired=!Boolean(st.frz[i]);st.frz[i]=desired;lastFrzTs=Date.now();lock=true;dock();
+        const i=+el.dataset.i,desired=!Boolean(st.frz[i]);st.frz[i]=desired;lastFrzTs=Date.now();freezePending++;lock=true;dock();
         freezeQueue=freezeQueue.catch(()=>{}).then(async()=>{
           const tx=await mutateRoom(raw=>{
             if(raw.turn!==slot||raw.seats?.[slot]?.uid!==UID||Number(raw.rc||0)<=0||Number(raw.rc||0)>=3||Number(raw.rEnd||0)>Date.now())return false;
@@ -298,8 +298,8 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
         }).catch(async()=>{
           try{freezeServerState=await getR();}catch(e){}
         }).finally(()=>{
-          if(freezeServerState){st=Object.assign(defSt(),freezeServerState);syncUI(st,true);freezeServerState=null;}
-          lock=false;
+          freezePending=Math.max(0,freezePending-1);lock=freezePending>0;
+          if(freezePending===0&&freezeServerState){st=Object.assign(defSt(),freezeServerState);syncUI(st,true);freezeServerState=null;}
         });
       }
     });
