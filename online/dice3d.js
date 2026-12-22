@@ -81,8 +81,9 @@
       const minX=Math.min(...rects.map(r=>r.left)),maxX=Math.max(...rects.map(r=>r.right));
       const minY=Math.min(...rects.map(r=>r.top)),maxY=Math.max(...rects.map(r=>r.bottom));
       const pad=Math.max(60,Math.min(72,Math.min(maxX-minX,maxY-minY)*.12));
-      const left=minX-dRect.left-pad,top=minY-dRect.top-pad;
-      const width=Math.max(2,maxX-minX+pad*2),height=Math.max(2,maxY-minY+pad*2);
+      const padTop=pad+10,padBottom=pad;
+      const left=minX-dRect.left-pad,top=minY-dRect.top-padTop;
+      const width=Math.max(2,maxX-minX+pad*2),height=Math.max(2,maxY-minY+padTop+padBottom);
       const isPortrait=window.innerHeight>window.innerWidth;
       const isSmallScreen=Math.min(window.innerWidth,window.innerHeight)<700;
       // On a full-screen desktop, move the complete 3D dice layout down by 40 CSS pixels.
@@ -96,7 +97,7 @@
       for(let i=0;i<5;i++){
         const r=rects[i];
         ndc.x=((r.left+r.width/2-(minX-pad))/width)*2-1;
-        ndc.y=-((r.top+r.height/2-(minY-pad))/height)*2+1;
+        ndc.y=-((r.top+r.height/2-(minY-padTop))/height)*2+1;
         if(desktopFullscreen)ndc.y-=80/height; // 40 CSS pixels downward
         raycaster.setFromCamera(ndc,camera);
         const hit=raycaster.ray.intersectPlane(plane,temp);
