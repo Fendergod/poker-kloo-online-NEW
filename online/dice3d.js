@@ -81,7 +81,7 @@
       const minX=Math.min(...rects.map(r=>r.left)),maxX=Math.max(...rects.map(r=>r.right));
       const minY=Math.min(...rects.map(r=>r.top)),maxY=Math.max(...rects.map(r=>r.bottom));
       const pad=Math.max(60,Math.min(72,Math.min(maxX-minX,maxY-minY)*.12));
-      const padTop=pad+10,padBottom=pad;
+      const padTop=pad+15,padBottom=pad;
       const left=minX-dRect.left-pad,top=minY-dRect.top-padTop;
       const width=Math.max(2,maxX-minX+pad*2),height=Math.max(2,maxY-minY+padTop+padBottom);
       const isPortrait=window.innerHeight>window.innerWidth;
@@ -99,7 +99,7 @@
         const r=rects[i];
         ndc.x=((r.left+r.width/2-(minX-pad))/width)*2-1;
         ndc.y=-((r.top+r.height/2-(minY-padTop))/height)*2+1;
-        if(desktopFullscreen)ndc.y-=70/height; // 35 CSS pixels downward (5px lower than previous)
+        if(desktopFullscreen)ndc.y-=68/height; // 34 CSS pixels downward (raised 1px)
         else if(windowedDesktop){
           ndc.y-=80/height; // move all five dice 40 CSS pixels downward
           if(i===0||i===1)ndc.y-=10/height; // upper pair: additional 5 CSS pixels downward
