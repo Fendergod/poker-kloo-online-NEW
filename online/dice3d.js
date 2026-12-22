@@ -98,7 +98,12 @@
         const p0=temp.clone().project(camera);
         const p1=temp.clone().add(new THREE.Vector3(1,0,0)).project(camera);
         const pxPerUnit=Math.max(1,Math.abs((p1.x-p0.x)*width/2));
-        const size=Math.max(.35,Math.min(2.6,Math.min(r.width,r.height)*.78/pxPerUnit));
+        const isPortrait=window.innerHeight>window.innerWidth;
+        const isSmallScreen=Math.min(window.innerWidth,window.innerHeight)<700;
+        // Portrait phones: fill more of each narrow cell. Landscape/desktop:
+        // leave extra room around the 3D silhouette so cubes do not collide or clip.
+        const fitFactor=isPortrait?(isSmallScreen?1.00:0.92):(isSmallScreen?0.76:0.66);
+        const size=Math.max(.35,Math.min(2.6,Math.min(r.width,r.height)*fitFactor/pxPerUnit));
         const d=dice[i];d.size=size;d.baseY=size/2;
         d.root.scale.setScalar(size);
         d.root.position.set(temp.x,d.baseY,temp.z);
