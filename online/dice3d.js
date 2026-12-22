@@ -101,8 +101,9 @@
         ndc.y=-((r.top+r.height/2-(minY-padTop))/height)*2+1;
         if(desktopFullscreen)ndc.y-=80/height; // 40 CSS pixels downward
         else if(windowedDesktop){
-          if(i===0||i===1)ndc.y-=10/height; // upper pair: 5 CSS pixels downward
-          else if(i===3||i===4)ndc.y+=40/height; // lower pair: 20 CSS pixels upward
+          ndc.y-=100/height; // move all five dice 50 CSS pixels downward
+          if(i===0||i===1)ndc.y-=10/height; // upper pair: additional 5 CSS pixels downward
+          else if(i===3||i===4)ndc.y+=40/height; // lower pair: retain 20 CSS pixels upward offset
         }
         raycaster.setFromCamera(ndc,camera);
         const hit=raycaster.ray.intersectPlane(plane,temp);
