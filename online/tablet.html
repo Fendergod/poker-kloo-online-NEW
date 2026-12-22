@@ -557,7 +557,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
   <div id="stage" class="land light"></div>
   <button id="leader-close" onclick="exitLeaderView()">✕</button>
 </div>
-<div id="splash" onclick="if(!event.target.closest('#sp-yt,#sp-mute,#sp-gear,#sp-snd,#sp-set,#sp-fs,#sp-fs-btn')){if(!window.__pokerKlooFirstEntryFullscreenDone&&!(('ontouchstart'in window)||(navigator.maxTouchPoints>0))){var fsButton=document.getElementById('sp-fs-btn');if(fsButton){window.__pokerKlooFirstEntryFullscreenDone=true;fsButton.click();}}if(window.openLobby)window.openLobby();}">
+<div id="splash" onclick="if(!event.target.closest('#sp-yt,#sp-mute,#sp-gear,#sp-snd,#sp-set,#sp-fs,#sp-fs-btn')){if(!window.__pokerKlooFirstEntryFullscreenDone&&!/iPhone|iPod/i.test(navigator.userAgent||'')){var fsButton=document.getElementById('sp-fs-btn');if(fsButton){window.__pokerKlooFirstEntryFullscreenDone=true;fsButton.click();}}if(window.openLobby)window.openLobby();}">
   <img id="splash-img" src="splash.png" alt="">
   <div id="splash-hint">НАЖМИТЕ ДЛЯ ВХОДА В ОНЛАЙН</div>
   <div id="sp-yt" aria-hidden="true" onclick="event.stopPropagation()"></div>
