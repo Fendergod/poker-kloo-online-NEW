@@ -99,7 +99,7 @@
         const r=rects[i];
         ndc.x=((r.left+r.width/2-(minX-pad))/width)*2-1;
         ndc.y=-((r.top+r.height/2-(minY-padTop))/height)*2+1;
-        if(desktopFullscreen)ndc.y-=60/height; // 30 CSS pixels downward (raised 10px)
+        if(desktopFullscreen)ndc.y-=70/height; // 35 CSS pixels downward (5px lower than previous)
         else if(windowedDesktop){
           ndc.y-=80/height; // move all five dice 40 CSS pixels downward
           if(i===0||i===1)ndc.y-=10/height; // upper pair: additional 5 CSS pixels downward
