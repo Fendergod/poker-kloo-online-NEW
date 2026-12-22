@@ -88,7 +88,7 @@
       const isSmallScreen=Math.min(window.innerWidth,window.innerHeight)<700;
       // On a full-screen desktop, move the complete 3D dice layout down by 40 CSS pixels.
       const desktopFullscreen=!isPortrait&&!isSmallScreen&&
-        (Boolean(document.fullscreenElement)||(window.screen&&window.innerHeight>=window.screen.height*.85));
+        (Boolean(document.fullscreenElement)||(window.screen&&window.outerHeight>=window.screen.height-2&&window.innerHeight>=window.screen.height-2));
       const windowedDesktop=!desktopFullscreen&&!isPortrait&&!isSmallScreen;
       const canvas=renderer.domElement;
       canvas.style.left=left+"px";canvas.style.top=top+"px";
