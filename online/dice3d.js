@@ -86,6 +86,10 @@
       const width=Math.max(2,maxX-minX+pad*2),height=Math.max(2,maxY-minY+padTop+padBottom);
       const isPortrait=window.innerHeight>window.innerWidth;
       const isSmallScreen=Math.min(window.innerWidth,window.innerHeight)<700;
+      const tabletPortrait=isPortrait&&!isSmallScreen;
+      const tabletPortraitDown=new THREE.Vector3(0,-1,0).applyQuaternion(camera.quaternion);
+      tabletPortraitDown.y=0;
+      tabletPortraitDown.normalize();
       // Portrait reference: flat grey playing area, no shadows beneath the dice.
       renderer.shadowMap.enabled=!isPortrait;
       key.castShadow=!isPortrait;
@@ -123,7 +127,8 @@
         const size=Math.max(.35,Math.min(2.6,Math.min(r.width,r.height)*fitFactor/pxPerUnit));
         const d=dice[i];d.size=size;d.baseY=size/2;
         d.root.scale.setScalar(size);
-        d.root.position.set(temp.x,d.baseY,temp.z);
+        const portraitDrop=tabletPortrait?5/pxPerUnit:0;
+        d.root.position.set(temp.x+tabletPortraitDown.x*portraitDrop,d.baseY,temp.z+tabletPortraitDown.z*portraitDrop);
       }
       return true;
     }
