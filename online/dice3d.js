@@ -127,7 +127,7 @@
         const size=Math.max(.35,Math.min(2.6,Math.min(r.width,r.height)*fitFactor/pxPerUnit));
         const d=dice[i];d.size=size;d.baseY=size/2;
         d.root.scale.setScalar(size);
-        const portraitDrop=tabletPortrait?10/pxPerUnit:0;
+        const portraitDrop=tabletPortrait?15/pxPerUnit:0;
         d.root.position.set(temp.x+tabletPortraitDown.x*portraitDrop,d.baseY,temp.z+tabletPortraitDown.z*portraitDrop);
       }
       return true;
