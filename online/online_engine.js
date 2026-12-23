@@ -517,7 +517,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
         allowed=[0];
         if(Number(st.rc)>0&&Array.isArray(st.dice)&&st.dice.length===5){
           for(let gr=6;gr<=14;gr++){
-            for(const value of okDice(gr,st.dice,st.rc,c,grid,null)){
+            for(const value of okDice(gr,st.dice,1,c,grid,null)){
               if(value>0)allowed.push(value);
             }
           }
