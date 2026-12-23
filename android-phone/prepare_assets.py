@@ -14,6 +14,9 @@ for folder in ("offline", "online"):
 
 offline_page = WWW / "offline" / "mobile.html"
 html = offline_page.read_text(encoding="utf-8")
+# The phone page contains legacy intro hooks that call a function absent from this build.
+# Guard those optional hooks so they cannot abort closeSplash() before the game appears.
+html = html.replace("window.__killIntroNow();", 'if (typeof window.__killIntroNow === "function") window.__killIntroNow();')
 html = html.replace(
     "if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));",
     "if(!(window.Android && Android.isAndroidApp()) && 'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));"
