@@ -210,6 +210,8 @@ function dieSVG(v,frz,foreign){
     for(let r=0;r<=12;r++)for(let c=0;c<n*3;c++)seeded[r][c]="0";
     // Seed 180 points in the Poker cell of the first game for every test player.
     for(let i=0;i<n;i++){seeded[13][i*3]="180";seeded[13][i*3+1]="0";seeded[13][i*3+2]="0";}
+    // Chance (row 15) starts at zero for every player and each of their three games in test mode.
+    for(let i=0;i<n;i++)for(let g=0;g<3;g++)seeded[15][i*3+g]="0";
      for(let i=0;i<n;i++){seeded[14][i*3+1]="0";seeded[14][i*3+2]="0";}
     grid=seeded.map(rw=>[...rw]);players=Array.from({length:4},(_,i)=>i<n?("ТЕСТ-"+(i+1)):("ИГРОК-"+(i+1)));
     const seats=Array.from({length:4},(_,i)=>i<n?{uid:UID,name:players[i],away:false,ping:Date.now(),lastSeen:Date.now(),hb:1}:null);
