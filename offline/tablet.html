@@ -1644,7 +1644,7 @@ html.poker-kloo-desktop #sp-fs-btn { display: none !important; visibility: hidde
   });
 })();
 </script>
-<script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
+<script>if(!window.PokerKlooDesktop?.isDesktop && 'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
 
 <style id="v164-offline-visual-fix">
 /* Геометрия переключателя: соответствует штатному .t-sw */
