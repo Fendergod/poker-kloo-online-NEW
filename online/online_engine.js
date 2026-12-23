@@ -111,6 +111,7 @@ function dieSVG(v,frz,foreign){
   const okSVG=dis=>`<span style="font-family:'ImpactLocal',sans-serif;font-size:inherit;color:${dis?"#666":"#FFF"};letter-spacing:1px;">ok</span>`;
   window.leaveSeat = leaveSeat;
   async function leaveSeat(){
+    if(testMode){showGameNotice("В тестовом режиме используйте кнопку ВЫХОД после завершения теста.");return;}
     if(st&&slot>=0&&slot<=3){
       try{await mutateRoom(raw=>{const idx=(raw.seats||[]).findIndex(x=>x&&x.uid===UID);if(idx<0)return false;removeSeatData(raw,idx);});}catch(err){alert(err.message||"Не удалось покинуть стол");return;}
     }
@@ -230,7 +231,7 @@ function dieSVG(v,frz,foreign){
     const r1=document.createElement("div");r1.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:12px;";r1.append(btns[0],btns[1]);
     const mid=document.createElement("button");mid.id="btn-leave-table";mid.className="m-btn";mid.textContent="ПОКИНУТЬ СТОЛ";
     mid.style.cssText="width:100%;background:linear-gradient(180deg,#FFD54F 0%,#FF8F00 100%);color:#1a1000;border:2px solid #FFF8E1;font-weight:900;letter-spacing:1px;box-shadow:0 0 14px rgba(255,179,0,0.55);";
-    mid.onclick=async()=>{if(typeof closeModal==="function")closeModal("modal-exit");if(typeof stopMusic==="function")stopMusic();if(slot>=0&&slot<=3){try{await mutateRoom(raw=>{const idx=(raw.seats||[]).findIndex(x=>x&&x.uid===UID);if(idx<0)return false;removeSeatData(raw,idx);});}catch(e){alert(e.message||"Не удалось покинуть стол");return;}}slot=-1;if(typeof showSplash==="function")showSplash();};
+    mid.onclick=async()=>{if(testMode){showGameNotice("В тестовом режиме используйте кнопку ВЫХОД после завершения теста.");return;}if(typeof closeModal==="function")closeModal("modal-exit");if(typeof stopMusic==="function")stopMusic();if(slot>=0&&slot<=3){try{await mutateRoom(raw=>{const idx=(raw.seats||[]).findIndex(x=>x&&x.uid===UID);if(idx<0)return false;removeSeatData(raw,idx);});}catch(e){alert(e.message||"Не удалось покинуть стол");return;}}slot=-1;if(typeof showSplash==="function")showSplash();};
     const r2=document.createElement("div");r2.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:12px;";r2.append(btns[2],btns[3]);
     gr.append(r1,mid,r2);
   }
@@ -411,7 +412,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     if(node){const host=document.fullscreenElement||document.webkitFullscreenElement||document.body;if(node.parentElement!==host)host.appendChild(node);}
   }));
   async function passT(){
-    if(rolling||passing)return;
+    if((testMode&&testFinished)||rolling||passing)return;
     if(st&&slot===st.turn&&st.dig){
       if(st.rc<=0){showGameNotice("Сначала сделайте бросок!");return;}
       let filled=[];for(let rr=0;rr<16;rr++){for(let cc=slot*3;cc<slot*3+3;cc++){const bV=(window.turnBaseGrid&&window.turnBaseGrid[rr])?window.turnBaseGrid[rr][cc].trim():"";if(bV===""&&grid[rr][cc].trim()!=="")filled.push({r:rr,c:cc});}}
