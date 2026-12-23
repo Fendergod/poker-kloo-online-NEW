@@ -27,7 +27,7 @@ if not re.search(r"\bfunction\s+svgIcon\s*\(", html):
         raise RuntimeError("Could not find offline dieSvg() insertion point")
     html = html.replace(marker, svg_match.group(0) + "\n\n" + marker, 1)
 if not re.search(r"\bfunction\s+showSplash\s*\(", html):
-    show_match = re.search(r"function showSplash\(\) \{[\s\S]*?\n\}", online_html)
+    show_match = re.search(r"function showSplash\(\) \{[^\n]*\}", online_html)
     if not show_match:
         raise RuntimeError("Could not find canonical showSplash() in online/mobile.html")
     marker = "function dieSvg(v) {"
