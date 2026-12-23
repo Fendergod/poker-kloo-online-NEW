@@ -105,16 +105,18 @@ ANDROID_SPLASH_SCRIPT = r"""
     if (typeof closeSplash === "function") {
       closeSplash();
     } else {
-      if (typeof stopMusic === "function") stopMusic();
+      try { if (typeof stopMusic === "function") stopMusic(); } catch (_) {}
       try { splashVisible = false; } catch (_) {}
       splash.style.display = "none";
       try {
         if (typeof getCfg === "function" && Android.setOrient) Android.setOrient(getCfg().orient);
       } catch (_) {}
       setTimeout(function () {
-        if (typeof fitStage === "function") fitStage();
-        if (typeof adjustAllNames === "function") adjustAllNames();
-      }, 150);
+        try { if (typeof buildUI === "function") buildUI(); } catch (_) {}
+        try { if (typeof fitStage === "function") fitStage(); } catch (_) {}
+        try { if (typeof adjustAllNames === "function") adjustAllNames(); } catch (_) {}
+        try { if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("resize")); } catch (_) {}
+      }, 180);
     }
     try { if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("resize")); } catch (_) {}
   }, true);
@@ -129,8 +131,24 @@ html, body, html *, body * { -webkit-text-size-adjust: none !important; text-siz
 for folder in ("offline", "online"):
     page = WWW / folder / "mobile.html"
     source = page.read_text(encoding="utf-8")
-    # Keep the user's speaker preference when navigating between offline and online.
-    # Both pages share the same WebView origin and localStorage.
+    # Keep the user's speaker preference in a dedicated shared WebView key.
+    # This avoids mode-specific defaults overwriting the selected speaker state.
+    source = source.replace(
+        'function getCfg() {',
+        'function getCfg() {'
+    )
+    source = source.replace(
+        'function setCfg(patch) { const c = Object.assign(getCfg(), patch); localStorage.setItem("poker_cfg", JSON.stringify(c)); return c; }',
+        'function setCfg(patch) { const c = Object.assign(getCfg(), patch); if (Object.prototype.hasOwnProperty.call(patch, "muted")) localStorage.setItem("poker_phone_muted", c.muted ? "1" : "0"); localStorage.setItem("poker_cfg", JSON.stringify(c)); return c; }'
+    )
+    source = source.replace(
+        'try { return Object.assign({muted:false, theme:"light", orient:"portrait", autoStep:false, keySound:false}, JSON.parse(localStorage.getItem("poker_cfg")||"{}")); }',
+        'try { const c = Object.assign({muted:false, theme:"light", orient:"portrait", autoStep:false, keySound:false}, JSON.parse(localStorage.getItem("poker_cfg")||"{}")); const m = localStorage.getItem("poker_phone_muted"); if (m !== null) c.muted = m === "1"; return c; }'
+    )
+    source = source.replace(
+        'try { return Object.assign({muted:true, theme:"light", orient:"portrait", autoStep:false, keySound:false}, JSON.parse(localStorage.getItem("poker_cfg")||"{}")); }',
+        'try { const c = Object.assign({muted:true, theme:"light", orient:"portrait", autoStep:false, keySound:false}, JSON.parse(localStorage.getItem("poker_cfg")||"{}")); const m = localStorage.getItem("poker_phone_muted"); if (m !== null) c.muted = m === "1"; return c; }'
+    )
     source = source.replace("setCfg({muted:true,keySound:false});", "setCfg({keySound:false});")
     # If Android blocks autoplay, the game correctly switches to muted mode;
     # refresh the splash speaker icon at the same time as the saved setting.
@@ -145,6 +163,6 @@ for folder in ("offline", "online"):
         source = source.replace("</head>", ANDROID_TEXT_SCALE_STYLE + "\n</head>")
     if 'id="poker-kloo-android-splash"' not in source:
         source = source.replace("</body>", ANDROID_SPLASH_SCRIPT + "\n</body>")
-        page.write_text(source, encoding="utf-8")
+    page.write_text(source, encoding="utf-8")
 
 print(f"Prepared bundled game assets in {WWW}")
