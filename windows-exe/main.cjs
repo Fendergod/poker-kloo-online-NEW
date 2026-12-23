@@ -115,6 +115,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 900,
+    maximized: true,
     minWidth: 960,
     minHeight: 640,
     show: false,
@@ -127,6 +128,13 @@ function createWindow() {
       sandbox: true,
       webSecurity: true
     }
+  });
+
+  // The game pages contain a browser Fullscreen API button. The desktop shell
+  // owns the maximized window state, so hide that button on every page load;
+  // mode switching navigates within this same window and keeps it maximized.
+  mainWindow.webContents.on("dom-ready", () => {
+    mainWindow.webContents.insertCSS("#sp-fs-btn { display: none !important; }").catch(() => {});
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
