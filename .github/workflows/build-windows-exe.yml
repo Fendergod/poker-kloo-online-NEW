@@ -1,0 +1,49 @@
+name: Build Poker KLOO Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/windows-exe-2026-12-23
+    paths:
+      - "windows-exe/**"
+      - "online/**"
+      - "offline/**"
+      - "icon-512.png"
+      - "manifest.json"
+      - ".github/workflows/build-windows-exe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: windows-exe
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: windows-exe/package.json
+
+      - name: Install build dependencies
+        run: npm install
+
+      - name: Build portable EXE
+        run: npm run dist
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Poker-KLOO-Windows-EXE
+          path: windows-exe/release/*.exe
+          if-no-files-found: error
+          retention-days: 30
