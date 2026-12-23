@@ -47,7 +47,7 @@ jobs:
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
-          name: Poker-KLOO-Windows-EXE
+          name: Покер Онлайн
           path: windows-exe/release/*.exe
           if-no-files-found: error
           retention-days: 30
