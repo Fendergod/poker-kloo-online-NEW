@@ -1717,14 +1717,9 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
     splash.appendChild(btn);
   }
 
-  let pendingEntry = null;
   let lastCenterTap = 0;
   splash.addEventListener("click", function (event) {
     if (event.target.closest("#sp-yt, #sp-mute, #sp-gear, #sp-exit-btn, #sp-fs-btn, .sp-btn")) {
-      if (pendingEntry) {
-        clearTimeout(pendingEntry);
-        pendingEntry = null;
-      }
       lastCenterTap = 0;
       return;
     }
@@ -1747,27 +1742,19 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
       } else {
         lastCenterTap = now;
       }
-      if (pendingEntry) {
-        clearTimeout(pendingEntry);
-        pendingEntry = null;
-      }
       return;
     }
 
+    lastCenterTap = 0;
     const hint = document.getElementById("splash-hint");
     if (!hint) return;
     const rect = hint.getBoundingClientRect();
     const padding = Math.max(24, height * 0.055);
     const inEntryBand = y >= rect.top - padding && y <= rect.bottom + padding;
-    lastCenterTap = 0;
     if (!inEntryBand) return;
 
-    if (pendingEntry) clearTimeout(pendingEntry);
-    pendingEntry = setTimeout(function () {
-      pendingEntry = null;
-      if (typeof window.openLobby === "function") window.openLobby();
-      else if (typeof window.closeSplash === "function") window.closeSplash();
-    }, 280);
+    if (typeof window.openLobby === "function") window.openLobby();
+    else if (typeof window.closeSplash === "function") window.closeSplash();
   }, true);
 })();
 </script></body>
