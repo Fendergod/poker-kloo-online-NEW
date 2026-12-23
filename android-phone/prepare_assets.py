@@ -35,7 +35,12 @@ if not re.search(r"\bfunction\s+closeSplash\s*\(", html):
   stopMusic();
   document.getElementById("splash").style.display = "none";
   if (window.Android && Android.setOrient) Android.setOrient(getCfg().orient);
-  setTimeout(fitStage, 150);
+  setTimeout(function () {
+    if (typeof buildUI === "function") buildUI();
+    if (typeof fitStage === "function") fitStage();
+    if (typeof adjustAllNames === "function") adjustAllNames();
+    window.dispatchEvent(new Event("resize"));
+  }, 180);
 }
 """
     if marker not in html:
@@ -142,6 +147,11 @@ for folder in ("offline", "online"):
     source = source.replace(
         'function setCfg(patch) { const c = Object.assign(getCfg(), patch); localStorage.setItem("poker_cfg", JSON.stringify(c)); return c; }',
         'function setCfg(patch) { const c = Object.assign(getCfg(), patch); if (Object.prototype.hasOwnProperty.call(patch, "muted")) localStorage.setItem("poker_phone_muted", c.muted ? "1" : "0"); localStorage.setItem("poker_cfg", JSON.stringify(c)); return c; }'
+    )
+    # Keep the first-launch default muted even if localStorage parsing fails.
+    source = source.replace(
+        'catch(e) { return {muted:false, theme:"light", orient:"portrait", autoStep:false, keySound:false}; }',
+        'catch(e) { return {muted:true, theme:"light", orient:"portrait", autoStep:false, keySound:false}; }'
     )
     # Autoplay rejection must not change the user's chosen speaker state.
     source = source.replace(
