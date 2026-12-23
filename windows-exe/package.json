@@ -33,7 +33,7 @@
         }
       ],
       "artifactName": "Poker-KLOO-${version}-portable.${ext}",
-      "icon": "../dice.ico"
+      "icon": "../dice-build.ico"
     },
     "portable": {
       "requestExecutionLevel": "user"
@@ -56,7 +56,7 @@
         "to": "game/manifest.json"
       },
       {
-        "from": "../dice.ico",
+        "from": "../dice-build.ico",
         "to": "dice.ico"
       }
     ]
