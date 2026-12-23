@@ -1657,7 +1657,7 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
 <script>(function(){const _sc=window.selectCell;if(typeof _sc==="function"){window.selectCell=function(r,c){_sc.apply(this,arguments);if(typeof selR!=="undefined"&&selR>=0&&!document.getElementById("stage")?.classList.contains("port")){window.landKbdOpen=true;const lp=document.getElementById("land-pad"),od=document.getElementById("onl-dice-dock");if(lp){lp.style.setProperty("display","grid","important");const sb=lp.querySelector('.vkey[data-kind="sound"]');if(sb){sb.dataset.kbdControl="1";sb.innerHTML=`<img src="icons/port_kbd.png" style="max-width:86%;max-height:86%;object-fit:contain;pointer-events:none;">`;}}if(od)od.style.setProperty("display","none","important");}};}const _dbl=window.onCellDblClick;if(typeof _dbl==="function"){window.onCellDblClick=function(r,c){if(typeof grid!=="undefined"&&grid[r]&&grid[r][c]!==undefined){const b=grid[r][c];_dbl.apply(this,arguments);if(grid[r][c]!==b&&typeof sanitizeCell==="function")sanitizeCell(r,c);}else{_dbl.apply(this,arguments);}};}})();</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script src="dice3d.js?v=21"></script>
-<script src="online_engine.js?v=169"></script>
+<script src="online_engine.js?v=170"></script>
 
 <style id="v158-main-menu-icons-fix">
 /* Keep the splash background hidden as an img only; foreground controls stay visible. */
