@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
+contextBridge.exposeInMainWorld("PokerKlooDesktop", Object.freeze({ isDesktop: true }));
+
 contextBridge.exposeInMainWorld("Android", Object.freeze({
   openUrl(url) {
     ipcRenderer.send("poker-kloo:open-external", String(url));
