@@ -633,6 +633,23 @@ html, body {
 #app-mode-toggle .mode-side { transition: color .15s ease !important; }
 #app-mode-toggle .mode-side.active { color: #FFEA00 !important; }
 </style>
+<style id="kloo-winner-award-style">
+.kloo-award-modal{align-items:center!important;justify-content:center!important;padding:12px!important;z-index:10050!important;background:rgba(0,0,0,.88)!important;box-sizing:border-box!important}
+.kloo-award-shell{width:min(94vw,760px,calc(78vh * 2.459))!important;padding:7px!important;border:5px ridge #f4cf67!important;border-radius:20px!important;background:linear-gradient(145deg,#fff1ad,#9a6517 22%,#ffe58a 48%,#80500d 75%,#ffe8a0)!important;box-shadow:0 0 0 2px #4c2c06,0 0 28px rgba(255,194,50,.65),inset 0 0 9px #fff3bd!important;box-sizing:border-box!important}
+.kloo-award-art{position:relative;width:100%;aspect-ratio:300/122;overflow:hidden;border-radius:10px;background:#080b13}
+.kloo-award-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.kloo-award-copy{position:absolute;left:12%;width:76%;transform:translate(-50%,-50%);left:50%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;font-family:Impact,'Arial Black',sans-serif;font-weight:900;line-height:1.04;color:#fff4c9;-webkit-text-stroke:.35px #7b3900;text-shadow:0 2px 2px #431900,0 0 5px #ffcf52,1px 2px 0 #7b3b00;letter-spacing:.01em}
+.kloo-award-head{top:29%;font-size:clamp(10px,2.6vw,23px);color:#ffe68a}
+.kloo-award-line1{top:57%;font-size:clamp(12px,3vw,27px)}
+.kloo-award-line2{top:69%;font-size:clamp(11px,2.7vw,24px)}
+.kloo-award-line3{top:84%;font-size:clamp(13px,3.2vw,29px);color:#ffe68a}
+.kloo-award-art.is-leader .kloo-award-head{top:33%;font-size:clamp(9px,2.25vw,21px)}
+.kloo-award-art.is-leader .kloo-award-line1{top:59%;font-size:clamp(11px,2.7vw,24px)}
+.kloo-award-art.is-leader .kloo-award-line2{top:69%;font-size:clamp(11px,2.7vw,24px)}
+.kloo-award-art.is-leader .kloo-award-line3{top:85%;font-size:clamp(13px,3.2vw,28px)}
+.kloo-award-ok{display:block!important;margin:8px auto 0!important;min-width:120px!important;padding:9px 36px!important;background:linear-gradient(#e9bd50,#9b6412)!important;border:2px solid #fff0a8!important;color:#251500!important;font-weight:900!important}
+@media(max-height:520px){.kloo-award-shell{width:min(88vw,calc(68vh * 2.459))!important}.kloo-award-ok{margin-top:4px!important;padding:5px 28px!important}}
+</style>
 </head>
 <body>
 <div id="root">
@@ -697,12 +714,16 @@ html, body {
     <div id="leader-list" class="slot-list"></div>
   </div>
 </div>
-<div id="modal-congrats" class="modal-bg">
-  <div class="modal-box" style="max-width:480px; text-align:center">
-    <div class="m-title" style="font-size:22px">ПОЗДРАВЛЯЮ!</div>
-    <div style="height:2px; background:#FFEA00"></div>
-    <div id="congrats-text" style="font-size:18px; font-weight:bold; line-height:1.4"></div>
-    <button class="m-btn" style="background:#008040; align-self:center; padding:10px 42px" onclick="closeCongrats()">ОК</button>
+<div id="modal-congrats" class="modal-bg kloo-award-modal">
+  <div class="kloo-award-shell">
+    <div class="kloo-award-art" id="kloo-award-art">
+      <img id="kloo-award-image" src="winner-red.jpg" alt="">
+      <div class="kloo-award-copy kloo-award-head" id="kloo-award-head"></div>
+      <div class="kloo-award-copy kloo-award-line1" id="kloo-award-line1"></div>
+      <div class="kloo-award-copy kloo-award-line2" id="kloo-award-line2"></div>
+      <div class="kloo-award-copy kloo-award-line3" id="kloo-award-line3"></div>
+    </div>
+    <button class="m-btn kloo-award-ok" onclick="closeCongrats()">ОК</button>
   </div>
 </div>
 <script>
@@ -1161,7 +1182,7 @@ function refreshAll() {
   for (let p=0;p<4;p++) document.getElementById(`pname-${p}`)?.classList.toggle("leader", actP.includes(p)&&gT[p]===bGt&&bGt>0);
   saveAuto();
   if (finishTimer) clearTimeout(finishTimer);
-  if (!viewOnly && actP.length && allFin) { const ab=actP.filter(p=>gT[p]>200); if (ab.length) { const mx=Math.max(...ab.map(p=>gT[p])); finishTimer=setTimeout(()=>checkLeaderboard(ab.find(p=>gT[p]===mx),mx),2000); } }
+  if (!viewOnly && actP.length && allFin) { const mx=Math.max(...actP.map(p=>gT[p])); const winner=actP.find(p=>gT[p]===mx); finishTimer=setTimeout(()=>checkLeaderboard(winner,mx),2000); }
 }
 function toggleThemeQuick() { if (!viewOnly) { setCfg({theme:getCfg().theme==="dark"?"light":"dark"}); buildUI(); } }
 function toggleSoundQuick() { if (!viewOnly) { const n=!getCfg().keySound; setCfg({keySound:n}); if (n) playKeySound(true); document.querySelectorAll('.vkey[data-kind="sound"]').forEach(el=>el.innerHTML=svgIcon("sound")); } }
@@ -1326,6 +1347,30 @@ saveAuto = function() {
   _origSaveAuto();
 };
 
+function showKlooWinnerAward(kind,pIdx,score,rank){
+  const name=String(players[pIdx]||"ИГРОК").trim()||"ИГРОК";
+  const art=document.getElementById("kloo-award-art");
+  const img=document.getElementById("kloo-award-image");
+  const head=document.getElementById("kloo-award-head");
+  const l1=document.getElementById("kloo-award-line1");
+  const l2=document.getElementById("kloo-award-line2");
+  const l3=document.getElementById("kloo-award-line3");
+  const leader=kind==="leader";
+  art.classList.toggle("is-leader",leader);
+  img.src=leader?"winner-blue.jpg":"winner-red.jpg";
+  head.textContent=leader?("ПОЗДРАВЛЯЮ! ПОБЕДИЛ "+name+"!"):"ПОЗДРАВЛЯЮ!";
+  l1.textContent=leader?"ВАША ПАРТИЯ ПОПАЛА":("ПОБЕДИЛ "+name+"!");
+  l2.textContent=leader?"В СПИСОК ЛИДЕРОВ":("С "+score+" ОЧКАМИ!");
+  l3.textContent=leader?("НА "+rank+" МЕСТО"):"";
+  l3.style.display=leader?"block":"none";
+  requestAnimationFrame(()=>[head,l1,l2,l3].forEach(el=>{
+    if(!el.textContent)return;
+    const max=parseFloat(getComputedStyle(el).fontSize),min=9;
+    let size=max;el.style.fontSize=size+"px";
+    while(el.scrollWidth>el.clientWidth&&size>min){size-=1;el.style.fontSize=size+"px";}
+  }));
+  openModal("modal-congrats");
+}
 checkLeaderboard = function(pIdx, score) {
   if (viewOnly || splashVisible) return;
   const curSnap = JSON.stringify(grid);
@@ -1334,27 +1379,18 @@ checkLeaderboard = function(pIdx, score) {
   lastAwardedGrid = curSnap;
   saveAuto();
 
-  let items = getLeaders();
-  const r = players.filter(n => n.trim() && !/^игрок\s*[1-4]$/i.test(n.trim()));
-  const dt = new Date().toLocaleDateString("ru-RU", {day:"2-digit", month:"2-digit", year:"2-digit"});
-  const newKey = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6);
-  items.push({
-    key: newKey,
-    title: `${r.length ? r.join("-") : "Партия"} ${dt}`,
-    score: score,
-    grid: JSON.parse(curSnap),
-    players: [...players]
-  });
-  items.sort((a, b) => b.score - a.score);
-  items = items.slice(0, 10);
-  setLeaders(items);
-
-  const rank = items.findIndex(x => x.key === newKey) + 1;
-  if (rank > 0) {
-    document.getElementById("congrats-text").innerHTML = `ВАША ПАРТИЯ ПОПАЛА<br>В СПИСОК ЛИДЕРОВ<br>НА ${rank} МЕСТО`;
-    openModal("modal-congrats");
-    try { const f = new Audio("fanfare.mp3"); f.volume = 0.8; f.play().catch(()=>{}); } catch(e) {}
+  let rank = 0;
+  if (Number(score) > 200) {
+    let items = getLeaders();
+    const r = players.filter(n => n.trim() && !/^игрок\\s*[1-4]$/i.test(n.trim()));
+    const dt = new Date().toLocaleDateString("ru-RU", {day:"2-digit", month:"2-digit", year:"2-digit"});
+    const newKey = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6);
+    items.push({key:newKey,title:`${r.length?r.join("-"):"Партия"} ${dt}`,score:score,grid:JSON.parse(curSnap),players:[...players]});
+    items.sort((a,b)=>b.score-a.score);items=items.slice(0,10);setLeaders(items);
+    rank=items.findIndex(x=>x.key===newKey)+1;
   }
+  showKlooWinnerAward(rank>0?"leader":"winner",pIdx,score,rank);
+  try { const f=new Audio("fanfare.mp3");f.volume=0.8;f.play().catch(()=>{}); } catch(e) {}
 };
 
 const _origResetAll = (typeof resetAll === 'function') ? resetAll : resetGame;
