@@ -209,7 +209,7 @@ function dieSVG(v,frz,foreign){
     const seeded=Array.from({length:16},()=>Array(12).fill(""));
     for(let r=0;r<=12;r++)for(let c=0;c<n*3;c++)seeded[r][c]="0";
     // Seed 180 points in the Poker cell of the first game for every test player.
-    for(let i=0;i<n;i++)seeded[13][i*3]="180";
+    for(let i=0;i<n;i++){seeded[13][i*3]="180";seeded[13][i*3+1]="0";seeded[13][i*3+2]="0";}
     grid=seeded.map(rw=>[...rw]);players=Array.from({length:4},(_,i)=>i<n?("ТЕСТ-"+(i+1)):("ИГРОК-"+(i+1)));
     const seats=Array.from({length:4},(_,i)=>i<n?{uid:UID,name:players[i],away:false,ping:Date.now(),lastSeen:Date.now(),hb:1}:null);
     st=Object.assign(defSt(),{grid:seeded.map(rw=>[...rw]),players:[...players],seats,turn:0,dig:true,dice:[1,2,3,4,5],firstDice:null,frz:[false,false,false,false,false],rc:0,rEnd:0,spd:[1,1,1,1,1],diceOwner:null,turnBaseGrid:seeded.map(rw=>[...rw]),edCell:null});
