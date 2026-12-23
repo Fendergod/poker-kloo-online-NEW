@@ -81,8 +81,16 @@ ANDROID_SPLASH_SCRIPT = r"""
     const rect = hint.getBoundingClientRect();
     const padding = Math.max(24, height * .055);
     if (y < rect.top - padding || y > rect.bottom + padding) return;
-    if (typeof window.openLobby === "function") window.openLobby();
-    else if (typeof window.closeSplash === "function") window.closeSplash();
+    if (typeof window.openLobby === "function") {
+      window.openLobby();
+    } else if (typeof window.closeSplash === "function") {
+      window.closeSplash();
+    } else {
+      // Offline phone build: hide the splash directly if this page has no lobby helper.
+      if (typeof window.__killIntroNow === "function") window.__killIntroNow();
+      splash.style.display = "none";
+      try { window.splashVisible = false; } catch (_) {}
+    }
   }, true);
 })();
 </script>
@@ -95,6 +103,9 @@ html, body, html *, body * { -webkit-text-size-adjust: none !important; text-siz
 for folder in ("offline", "online"):
     page = WWW / folder / "mobile.html"
     source = page.read_text(encoding="utf-8")
+    # Keep the user's speaker preference when navigating between offline and online.
+    # Both pages share the same WebView origin and localStorage.
+    source = source.replace("setCfg({muted:true,keySound:false});", "setCfg({keySound:false});")
     if "poker-kloo-android-text-scale" not in source:
         source = source.replace("</head>", ANDROID_TEXT_SCALE_STYLE + "\n</head>")
     if 'id="poker-kloo-android-splash"' not in source:
