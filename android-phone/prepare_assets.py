@@ -20,7 +20,7 @@ html = offline_page.read_text(encoding="utf-8")
 online_html = (WWW / "online" / "mobile.html").read_text(encoding="utf-8")
 if not re.search(r"\bfunction\s+svgIcon\s*\(", html):
     svg_start = online_html.find("function svgIcon(kind) {")
-    svg_end = online_html.find("\nfunction dieSvg(v) {", svg_start)
+    svg_end = online_html.find("function dieSvg(v) {", svg_start)
     if svg_start < 0 or svg_end < 0:
         raise RuntimeError("Could not find canonical svgIcon() in online/mobile.html")
     svg_helper = online_html[svg_start:svg_end].rstrip()
