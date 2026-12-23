@@ -21,11 +21,35 @@
   if (isIPhone) target = "ios.html?v=44";
   else if (isTouch && !isIPad && minSide < 600) target = "mobile.html?v=47";
 
-  // Обновление офлайн-кэша не должно блокировать запуск: даём SW
-  // короткое окно на обновление, затем открываем игру даже без сети.
   function go(){ location.replace(target); }
-  if (!("serviceWorker" in navigator)) { go(); return; }
 
+  // Electron EXE must always load the current packaged offline files.
+  // An old Service Worker used ignoreSearch:true and could return stale
+  // tablet.html even after a new EXE was installed.
+  if (window.PokerKlooDesktop?.isDesktop) {
+    if (!("serviceWorker" in navigator)) { go(); return; }
+    var cleanup = Promise.all([
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        return Promise.all(regs.map(function(reg) { return reg.unregister(); }));
+      }).catch(function() {}),
+      caches.keys().then(function(keys) {
+        return Promise.all(keys
+          .filter(function(key) { return key.indexOf("poker-kloo-web-offline-") === 0; })
+          .map(function(key) { return caches.delete(key); }));
+      }).catch(function() {})
+    ]);
+    var done = false;
+    var fallback = setTimeout(function() {
+      if (!done) { done = true; go(); }
+    }, 1200);
+    cleanup.then(function() {
+      if (!done) { done = true; clearTimeout(fallback); go(); }
+    });
+    return;
+  }
+
+  // Browser builds retain their normal offline cache/update behavior.
+  if (!("serviceWorker" in navigator)) { go(); return; }
   var finished = false;
   var timer = setTimeout(function(){ if (!finished) { finished = true; go(); } }, 1400);
   navigator.serviceWorker.register("./sw.js").then(function(reg){
