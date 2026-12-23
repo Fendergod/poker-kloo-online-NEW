@@ -159,6 +159,16 @@ ipcMain.on("poker-kloo:open-external", (_event, rawUrl) => {
   }
 });
 
+ipcMain.on("poker-kloo:toggle-fullscreen", (event) => {
+  if (!mainWindow || event.sender !== mainWindow.webContents) return;
+  mainWindow.setFullScreen(!mainWindow.isFullScreen());
+});
+
+ipcMain.on("poker-kloo:exit-app", (event) => {
+  if (!mainWindow || event.sender !== mainWindow.webContents) return;
+  app.quit();
+});
+
 // The HTML pages call these Android bridge methods conditionally.
 // Orientation is handled by the desktop window; leaving the app open
 // after opening YouTube is intentional on Windows.
