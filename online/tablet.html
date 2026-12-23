@@ -1835,8 +1835,8 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
   finished.innerHTML = '<div class="kloo-test-dialog"><div class="kloo-test-title">ТЕСТ ЗАВЕРШЁН</div><button type="button" class="kloo-test-exit">ВЫХОД</button></div>';
   document.body.appendChild(finished);
 
-  var lastTap = 0;
-  function showQuestion(show){ question.style.display = show ? "flex" : "none"; }
+  var lastTap = 0, questionVisible = false;
+  function showQuestion(show){ questionVisible = Boolean(show); question.style.display = questionVisible ? "flex" : "none"; }
   function openSelector(){ selector.style.display = "flex"; }
   question.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();openSelector();});
   title.style.userSelect = "none";
@@ -1845,7 +1845,7 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
     var now=Date.now();
     if(now-lastTap<420){
       lastTap=0;
-      showQuestion(question.style.display==="none");
+      showQuestion(!questionVisible);
     } else {
       lastTap=now;
     }
