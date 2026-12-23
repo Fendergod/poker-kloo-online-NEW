@@ -21,11 +21,7 @@
     "files": [
       "main.cjs",
       "preload.cjs",
-      "package.json",
-      "offline/**/*",
-      "online/**/*",
-      "icon-512.png",
-      "manifest.json"
+      "package.json"
     ],
     "win": {
       "target": [
@@ -40,6 +36,24 @@
     },
     "portable": {
       "requestExecutionLevel": "user"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "../offline",
+        "to": "game/offline"
+      },
+      {
+        "from": "../online",
+        "to": "game/online"
+      },
+      {
+        "from": "../icon-512.png",
+        "to": "game/icon-512.png"
+      },
+      {
+        "from": "../manifest.json",
+        "to": "game/manifest.json"
+      }
+    ]
   }
 }
