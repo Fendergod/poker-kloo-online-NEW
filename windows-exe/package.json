@@ -13,7 +13,7 @@
   },
   "build": {
     "appId": "com.fendergod.pokerkloo",
-    "productName": "Poker KLOO",
+    "productName": "Покер Онлайн",
     "asar": true,
     "directories": {
       "output": "release"
@@ -32,7 +32,7 @@
           ]
         }
       ],
-      "artifactName": "Poker-KLOO-${version}-portable.${ext}",
+      "artifactName": "Покер Онлайн.${ext}",
       "icon": "../dice-build.ico"
     },
     "portable": {
