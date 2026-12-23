@@ -511,10 +511,13 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     if(partial&&s==="-")return r<=5;
     let allowed;
     if(r===15){
-      // Chance is always calculated from the first throw and the untouched
-      // baseline of this player's current game column.
-      const first=Array.isArray(st.firstDice)&&st.firstDice.length===5?st.firstDice:(Number(st.rc)===1?st.dice:null);
-      const source=testMode&&Array.isArray(window.turnBaseGrid)?window.turnBaseGrid:st.grid;
+      // Chance is based on the first throw and the saved grid at the start
+      // of this player's turn. Prefer the state snapshot over the window
+      // mirror, which can be stale while the test UI is being synchronized.
+      const first=Array.isArray(st.firstDice)&&st.firstDice.length===5?st.firstDice:(Number(st.rc)>0&&Array.isArray(st.dice)&&st.dice.length===5?st.dice:null);
+      const source=(testMode&&Array.isArray(st.turnBaseGrid))?st.turnBaseGrid:
+        (Array.isArray(st.turnBaseGrid)?st.turnBaseGrid:
+        (Array.isArray(window.turnBaseGrid)?window.turnBaseGrid:st.grid));
       allowed=first?okDice(15,first,1,c,source,first):[0];
     }else{
       allowed=okDice(r,st.dice,st.rc,c,st.grid,st.firstDice);
