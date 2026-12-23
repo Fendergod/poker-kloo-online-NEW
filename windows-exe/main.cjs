@@ -60,13 +60,37 @@ function startLocalServer() {
             res.writeHead(500).end("Unable to read game page");
             return;
           }
-          const overlayFix = `<style id="exe-offline-leaderboard-layer-fix">
-            #modal-settings { z-index: 950 !important; }
-            #modal-leaders { z-index: 960 !important; }
-          </style>`;
-          const patchedHtml = html.includes("</head>")
-            ? html.replace("</head>", overlayFix + "</head>")
-            : overlayFix + html;
+          // Match online mode: hide settings while leaderboard is open,
+          // then restore settings when the leaderboard is closed (unless a record is opened).
+          const leaderboardFlowFix = `<script id="exe-offline-leaderboard-flow-fix">
+          (function(){
+            let restoreSettingsAfterLeaders = false;
+            const originalOpenLeaders = window.openLeaders;
+            const originalCloseModal = window.closeModal;
+            const originalOpenModal = window.openModal;
+            if (typeof originalOpenLeaders === "function" && typeof originalCloseModal === "function") {
+              window.openLeaders = function(){
+                const settings = document.getElementById("modal-settings");
+                if (settings && settings.style.display === "flex") {
+                  restoreSettingsAfterLeaders = true;
+                  originalCloseModal("modal-settings");
+                }
+                return originalOpenLeaders.apply(this, arguments);
+              };
+              window.closeModal = function(id){
+                const result = originalCloseModal.apply(this, arguments);
+                if (id === "modal-leaders" && restoreSettingsAfterLeaders && !window.__leaderOpeningRecord) {
+                  restoreSettingsAfterLeaders = false;
+                  if (typeof originalOpenModal === "function") originalOpenModal("modal-settings");
+                }
+                return result;
+              };
+            }
+          })();
+          </script>`;
+          const patchedHtml = html.includes("</body>")
+            ? html.replace("</body>", leaderboardFlowFix + "</body>")
+            : html + leaderboardFlowFix;
           res.writeHead(200, {
             "Content-Type": "text/html; charset=utf-8",
             "Content-Length": Buffer.byteLength(patchedHtml, "utf8"),
