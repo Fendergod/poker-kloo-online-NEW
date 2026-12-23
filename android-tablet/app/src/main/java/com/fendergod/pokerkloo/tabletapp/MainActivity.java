@@ -13,11 +13,9 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.webkit.WebViewAssetLoader;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends android.app.Activity {
     private static final String APP_HOST = "appassets.androidplatform.net";
     private WebView webView;
     private WebViewAssetLoader assetLoader;
@@ -73,11 +71,6 @@ public class MainActivity extends AppCompatActivity {
         applySystemBars();
         webView.loadUrl("https://" + APP_HOST + "/assets/www/offline/tablet.html");
 
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() {
-                // The in-game gold X is the explicit exit control.
-            }
-        });
     }
 
     private void applySystemBars() {
@@ -139,6 +132,11 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface public void setOrient(String orientation) {
             runOnUiThread(() -> setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR));
         }
+    }
+
+    @Override
+    public void onBackPressed() {
+        // The in-game gold X is the explicit exit control.
     }
 
     @Override
