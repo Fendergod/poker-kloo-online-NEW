@@ -74,12 +74,40 @@ function startLocalServer() {
   });
 
   return new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      localOrigin = `http://127.0.0.1:${address.port}`;
-      resolve(localOrigin);
-    });
+    const portFile = path.join(app.getPath("userData"), "server-port.txt");
+    let preferredPort = 0;
+    try {
+      preferredPort = Number(fs.readFileSync(portFile, "utf8").trim()) || 0;
+    } catch {
+      preferredPort = 0;
+    }
+
+    const listen = (port) => {
+      const onError = (error) => {
+        server.removeListener("listening", onListening);
+        if (port && error.code === "EADDRINUSE") {
+          listen(0);
+          return;
+        }
+        reject(error);
+      };
+      const onListening = () => {
+        server.removeListener("error", onError);
+        const address = server.address();
+        try {
+          fs.writeFileSync(portFile, String(address.port), "utf8");
+        } catch {
+          // A stable port is preferred; the game can still run if saving it fails.
+        }
+        localOrigin = `http://127.0.0.1:${address.port}`;
+        resolve(localOrigin);
+      };
+      server.once("error", onError);
+      server.once("listening", onListening);
+      server.listen(port, "127.0.0.1");
+    };
+
+    listen(preferredPort);
   });
 }
 
