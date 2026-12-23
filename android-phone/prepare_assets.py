@@ -96,7 +96,7 @@ for folder in ("offline", "online"):
     page = WWW / folder / "mobile.html"
     source = page.read_text(encoding="utf-8")
     if "poker-kloo-android-text-scale" not in source:
-        source = source.replace("</head>", ANDROID_TEXT_SCALE_STYLE + "\\n</head>")
+        source = source.replace("</head>", ANDROID_TEXT_SCALE_STYLE + "\n</head>")
     if 'id="poker-kloo-android-splash"' not in source:
         source = source.replace("</body>", ANDROID_SPLASH_SCRIPT + "\n</body>")
         page.write_text(source, encoding="utf-8")
