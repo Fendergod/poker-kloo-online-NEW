@@ -132,34 +132,24 @@ html, body, html *, body * { -webkit-text-size-adjust: none !important; text-siz
 for folder in ("offline", "online"):
     page = WWW / folder / "mobile.html"
     source = page.read_text(encoding="utf-8")
-    # Keep the user's speaker preference in a dedicated shared WebView key.
-    # This avoids mode-specific defaults overwriting the selected speaker state.
-    source = source.replace(
-        'function getCfg() {',
-        'function getCfg() {'
+    # One shared speaker preference for both phone modes.
+    # Default to muted on first launch; once chosen, persist it across modes and launches.
+    source = re.sub(
+        r'try \\{ return Object\\.assign\\(\\{muted:(?:false|true), theme:"light", orient:"portrait", autoStep:false, keySound:false\\}, JSON\\.parse\\(localStorage\\.getItem\\("poker_cfg"\\)\\|\\|\\x22\\{\\}\\x22\\)\\); \\}',
+        'try { const raw = JSON.parse(localStorage.getItem("poker_cfg")||"{}"); const c = Object.assign({muted:true, theme:"light", orient:"portrait", autoStep:false, keySound:false}, raw); const m = localStorage.getItem("poker_phone_muted"); if (m !== null) c.muted = m === "1"; else localStorage.setItem("poker_phone_muted", c.muted ? "1" : "0"); return c; }',
+        source
     )
     source = source.replace(
         'function setCfg(patch) { const c = Object.assign(getCfg(), patch); localStorage.setItem("poker_cfg", JSON.stringify(c)); return c; }',
         'function setCfg(patch) { const c = Object.assign(getCfg(), patch); if (Object.prototype.hasOwnProperty.call(patch, "muted")) localStorage.setItem("poker_phone_muted", c.muted ? "1" : "0"); localStorage.setItem("poker_cfg", JSON.stringify(c)); return c; }'
     )
+    # Autoplay rejection must not change the user's chosen speaker state.
     source = source.replace(
-        'try { return Object.assign({muted:false, theme:"light", orient:"portrait", autoStep:false, keySound:false}, JSON.parse(localStorage.getItem("poker_cfg")||"{}")); }',
-        'try { const c = Object.assign({muted:false, theme:"light", orient:"portrait", autoStep:false, keySound:false}, JSON.parse(localStorage.getItem("poker_cfg")||"{}")); const m = localStorage.getItem("poker_phone_muted"); if (m !== null) c.muted = m === "1"; return c; }'
+        'if(typeof setCfg==="function") setCfg({muted:true}); if(typeof syncSettingsUI==="function") syncSettingsUI();',
+        ''
     )
-    source = source.replace(
-        'try { return Object.assign({muted:true, theme:"light", orient:"portrait", autoStep:false, keySound:false}, JSON.parse(localStorage.getItem("poker_cfg")||"{}")); }',
-        'try { const c = Object.assign({muted:true, theme:"light", orient:"portrait", autoStep:false, keySound:false}, JSON.parse(localStorage.getItem("poker_cfg")||"{}")); const m = localStorage.getItem("poker_phone_muted"); if (m !== null) c.muted = m === "1"; return c; }'
-    )
+    # The online page previously forced mute on every entry, overwriting the user's choice.
     source = source.replace("setCfg({muted:true,keySound:false});", "setCfg({keySound:false});")
-    # If Android blocks autoplay, the game correctly switches to muted mode;
-    # refresh the splash speaker icon at the same time as the saved setting.
-    audio_fallback = 'setCfg({muted:true}); if(typeof syncSettingsUI==="function") syncSettingsUI();'
-    if audio_fallback in source:
-        source = source.replace(
-            audio_fallback,
-            audio_fallback + ' if(typeof updateSplashUI==="function") updateSplashUI();',
-            1
-        )
     if "poker-kloo-android-text-scale" not in source:
         source = source.replace("</head>", ANDROID_TEXT_SCALE_STYLE + "\n</head>")
     if 'id="poker-kloo-android-splash"' not in source:
