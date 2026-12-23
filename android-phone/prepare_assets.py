@@ -81,11 +81,23 @@ ANDROID_SPLASH_SCRIPT = r"""
     const rect = hint.getBoundingClientRect();
     const padding = Math.max(24, height * .055);
     if (y < rect.top - padding || y > rect.bottom + padding) return;
-    // Offline phone page has no closeSplash() implementation; explicitly enter the game.
+    // Use the page's normal entry routine where available. The offline page in
+    // this branch has no closeSplash(), so reproduce its full layout transition.
     if (typeof window.__killIntroNow === "function") window.__killIntroNow();
-    if (typeof stopMusic === "function") stopMusic();
-    splash.style.display = "none";
-    try { splashVisible = false; } catch (_) {}
+    if (typeof closeSplash === "function") {
+      closeSplash();
+    } else {
+      if (typeof stopMusic === "function") stopMusic();
+      try { splashVisible = false; } catch (_) {}
+      splash.style.display = "none";
+      try {
+        if (typeof getCfg === "function" && Android.setOrient) Android.setOrient(getCfg().orient);
+      } catch (_) {}
+      setTimeout(function () {
+        if (typeof fitStage === "function") fitStage();
+        if (typeof adjustAllNames === "function") adjustAllNames();
+      }, 150);
+    }
     try { if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("resize")); } catch (_) {}
   }, true);
 })();
