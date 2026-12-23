@@ -511,13 +511,12 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     if(partial&&s==="-")return r<=5;
     let allowed;
     if(r===15){
-      // Test Chance uses exactly two live inputs: this column's current zero
-      // cells (excluding School rows 0-5), and the dice currently on screen.
-      // No firstDice or turn-start snapshot is involved.
-      allowed=[0];
-      if(testMode&&Number(st.rc)>0&&Array.isArray(st.dice)&&st.dice.length===5){
-        for(let gr=6;gr<=14;gr++){
-          if(String(grid[gr]?.[c]??"").trim()==="0"){
+      // In test mode, do not depend on filled/zero cells or turn-start snapshots.
+      // Allow any score that the currently displayed dice produce for rows 6-14.
+      if(testMode){
+        allowed=[0];
+        if(Number(st.rc)>0&&Array.isArray(st.dice)&&st.dice.length===5){
+          for(let gr=6;gr<=14;gr++){
             for(const value of okDice(gr,st.dice,st.rc,c,grid,null)){
               if(value>0)allowed.push(value);
             }
