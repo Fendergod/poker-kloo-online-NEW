@@ -90,9 +90,13 @@ function startLocalServer() {
           </script>`;
           // Mirror the online record-opening handler: suppress settings restoration
           // while switching from the leaderboard into a selected leader's game.
-          const onlineRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ closeModal("modal-leaders"); closeModal("modal-settings"); enterLeaderView(it); };';
-          const offlineRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ window.__leaderOpeningRecord=true; try { window.closeModal("modal-leaders"); window.closeModal("modal-settings"); window.enterLeaderView(it); } finally { window.__leaderOpeningRecord=false; } };';
-          html = html.replace(onlineRecordHandler, offlineRecordHandler);
+          const offlineRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ closeModal("modal-leaders"); closeModal("modal-settings"); enterLeaderView(it); };';
+          const patchedRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ window.__leaderOpeningRecord=true; try { closeModal("modal-leaders"); closeModal("modal-settings"); enterLeaderView(it); } finally { window.__leaderOpeningRecord=false; } };';
+          if (html.split(offlineRecordHandler).length - 1 !== 1) {
+            res.writeHead(500).end("Offline leaderboard handler did not match exactly once");
+            return;
+          }
+          html = html.replace(offlineRecordHandler, patchedRecordHandler);
           const patchedHtml = html.includes("</body>")
             ? html.replace("</body>", leaderboardFlowFix + "</body>")
             : html + leaderboardFlowFix;
