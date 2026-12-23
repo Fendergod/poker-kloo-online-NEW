@@ -11,6 +11,7 @@ on:
       - "offline/**"
       - "icon-512.png"
       - "manifest.json"
+      - "dice.ico"
       - ".github/workflows/build-windows-exe.yml"
 
 permissions:
@@ -31,9 +32,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Get native Poker KLOO icon
-        run: curl.exe -L --fail https://raw.githubusercontent.com/Fendergod/poker-kloo-online-NEW/main/dice.ico -o ..\dice.ico
 
       - name: Prepare Windows icon
         run: |
