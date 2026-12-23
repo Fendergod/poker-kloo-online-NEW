@@ -52,15 +52,15 @@ function startLocalServer() {
         return;
       }
 
-      // EXE-only fix: keep the offline leaderboard above the settings modal,
+      // EXE-only fix: apply the offline leaderboard return behavior to the desktop page selected by offline/index.html,
       // matching the online page's modal stacking behavior. Do not alter source HTML.
-      if (pathname === "/offline/mobile.html") {
+      if (pathname === "/offline/tablet.html") {
         fs.readFile(filePath, "utf8", (readError, html) => {
           if (readError) {
             res.writeHead(500).end("Unable to read game page");
             return;
           }
-          // Match online mode: hide settings while leaderboard is open,
+          // Match online mode on the actual desktop page: hide settings while leaderboard is open,
           // then restore settings when the leaderboard is closed (unless a record is opened).
           const leaderboardFlowFix = `<script id="exe-offline-leaderboard-flow-fix">
           (function(){
@@ -93,7 +93,7 @@ function startLocalServer() {
           const offlineRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ closeModal("modal-leaders"); closeModal("modal-settings"); enterLeaderView(it); };';
           const patchedRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ window.__leaderOpeningRecord=true; try { closeModal("modal-leaders"); closeModal("modal-settings"); enterLeaderView(it); } finally { window.__leaderOpeningRecord=false; } };';
           if (html.split(offlineRecordHandler).length - 1 !== 1) {
-            res.writeHead(500).end("Offline leaderboard handler did not match exactly once");
+            res.writeHead(500).end("Desktop offline leaderboard handler did not match exactly once");
             return;
           }
           html = html.replace(offlineRecordHandler, patchedRecordHandler);
