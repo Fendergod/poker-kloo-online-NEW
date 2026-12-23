@@ -52,6 +52,32 @@ function startLocalServer() {
         return;
       }
 
+      // EXE-only fix: keep the offline leaderboard above the settings modal,
+      // matching the online page's modal stacking behavior. Do not alter source HTML.
+      if (pathname === "/offline/mobile.html") {
+        fs.readFile(filePath, "utf8", (readError, html) => {
+          if (readError) {
+            res.writeHead(500).end("Unable to read game page");
+            return;
+          }
+          const overlayFix = `<style id="exe-offline-leaderboard-layer-fix">
+            #modal-settings { z-index: 950 !important; }
+            #modal-leaders { z-index: 960 !important; }
+          </style>`;
+          const patchedHtml = html.includes("</head>")
+            ? html.replace("</head>", overlayFix + "</head>")
+            : overlayFix + html;
+          res.writeHead(200, {
+            "Content-Type": "text/html; charset=utf-8",
+            "Content-Length": Buffer.byteLength(patchedHtml, "utf8"),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store"
+          });
+          res.end(patchedHtml);
+        });
+        return;
+      }
+
       res.writeHead(200, {
         "Content-Type": mimeTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream",
         "Content-Length": stat.size,
