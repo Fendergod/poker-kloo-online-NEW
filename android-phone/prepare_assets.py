@@ -28,7 +28,7 @@ html = html.replace(
 )
 # Restore the normal offline entry transition. The mobile offline page calls
 # closeSplash() from onSplashClick(), but this function was missing here.
-if not re.search(r"\\bfunction\\s+closeSplash\\s*\\(", html):
+if not re.search(r"\bfunction\s+closeSplash\s*\(", html):
     marker = "function onSplashClick(e) {"
     close_fn = """function closeSplash() {
   splashVisible = false;
