@@ -126,7 +126,7 @@ public class MainActivity extends android.app.Activity {
             runOnUiThread(() -> { immersive = !immersive; applySystemBars(); });
         }
         @JavascriptInterface public void exitApp() {
-            runOnUiThread(() -> finishAffinity());
+            runOnUiThread(() -> finishAndRemoveTask());
         }
         @JavascriptInterface public void openUrl(String url) {
             runOnUiThread(() -> openExternal(url));
