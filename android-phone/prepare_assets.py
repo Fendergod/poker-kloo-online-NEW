@@ -89,7 +89,7 @@ ANDROID_SPLASH_SCRIPT = r"""
       // Offline phone build: hide the splash directly if this page has no lobby helper.
       if (typeof window.__killIntroNow === "function") window.__killIntroNow();
       splash.style.display = "none";
-      try { window.splashVisible = false; } catch (_) {}
+      try { if (typeof splashVisible !== "undefined") splashVisible = false; } catch (_) {}
     }
   }, true);
 })();
