@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, shell, session } = require("electron");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -174,6 +174,14 @@ ipcMain.on("poker-kloo:exit-app", (event) => {
 // after opening YouTube is intentional on Windows.
 app.whenReady().then(async () => {
   await startLocalServer();
+
+  // Remove any Service Worker / CacheStorage left by older EXE builds
+  // before the first navigation. This prevents stale offline HTML from
+  // being served before the renderer can run its own cleanup code.
+  await session.defaultSession.clearStorageData({
+    storages: ["serviceworkers", "cachestorage"]
+  });
+
   createWindow();
 });
 
