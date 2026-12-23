@@ -135,7 +135,7 @@ for folder in ("offline", "online"):
     # One shared speaker preference for both phone modes.
     # Default to muted on first launch; once chosen, persist it across modes and launches.
     source = re.sub(
-        r'try \\{ return Object\\.assign\\(\\{muted:(?:false|true), theme:"light", orient:"portrait", autoStep:false, keySound:false\\}, JSON\\.parse\\(localStorage\\.getItem\\("poker_cfg"\\)\\|\\|\\x22\\{\\}\\x22\\)\\); \\}',
+        r'try \{ return Object\.assign\(\{muted:(?:false|true), theme:"light", orient:"portrait", autoStep:false, keySound:false\}, JSON\.parse\(localStorage\.getItem\("poker_cfg"\)\|\|"\{\}"\)\); \}',
         'try { const raw = JSON.parse(localStorage.getItem("poker_cfg")||"{}"); const c = Object.assign({muted:true, theme:"light", orient:"portrait", autoStep:false, keySound:false}, raw); const m = localStorage.getItem("poker_phone_muted"); if (m !== null) c.muted = m === "1"; else localStorage.setItem("poker_phone_muted", c.muted ? "1" : "0"); return c; }',
         source
     )
