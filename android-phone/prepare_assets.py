@@ -81,16 +81,12 @@ ANDROID_SPLASH_SCRIPT = r"""
     const rect = hint.getBoundingClientRect();
     const padding = Math.max(24, height * .055);
     if (y < rect.top - padding || y > rect.bottom + padding) return;
-    if (typeof window.openLobby === "function") {
-      window.openLobby();
-    } else if (typeof window.closeSplash === "function") {
-      window.closeSplash();
-    } else {
-      // Offline phone build: hide the splash directly if this page has no lobby helper.
-      if (typeof window.__killIntroNow === "function") window.__killIntroNow();
-      splash.style.display = "none";
-      try { if (typeof splashVisible !== "undefined") splashVisible = false; } catch (_) {}
-    }
+    // Offline phone page has no closeSplash() implementation; explicitly enter the game.
+    if (typeof window.__killIntroNow === "function") window.__killIntroNow();
+    if (typeof stopMusic === "function") stopMusic();
+    splash.style.display = "none";
+    try { splashVisible = false; } catch (_) {}
+    try { if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("resize")); } catch (_) {}
   }, true);
 })();
 </script>
