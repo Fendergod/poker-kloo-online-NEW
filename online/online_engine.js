@@ -3,7 +3,7 @@
   let UID="",MY_NAME="",savedNick="";
   try{UID=localStorage.getItem("pk_uid")||"";MY_NAME=(localStorage.getItem("pk_myname")||"").slice(0,7);savedNick=(localStorage.getItem("pk_nick")||MY_NAME||"").slice(0,7);}catch(e){}
   if(!UID){UID="u_"+Math.random().toString(36).slice(2,10);try{localStorage.setItem("pk_uid",UID);}catch(e){}}
-  let slot=-1,st=null,edCell=null,rolling=false,timers=Array(),hash="",lock=false,fieldVisible=true,pendingWrite=Promise.resolve(),freezeQueue=Promise.resolve(),freezeServerState=null,freezePending=0,lastSeenRollSeq=null;
+  let slot=-1,st=null,edCell=null,rolling=false,timers=Array(),hash="",lock=false,fieldVisible=true,pendingWrite=Promise.resolve(),freezeQueue=Promise.resolve(),freezeServerState=null,freezePending=0,lastSeenRollSeq=null,testMode=false,testFinished=false,testPlayerCount=0,testSnapshot=null;
   const defSt=()=>({grid:Array.from({length:16},()=>Array(12).fill("")),players:["ИГРОК-1","ИГРОК-2","ИГРОК-3","ИГРОК-4"],seats:[null,null,null,null],turn:0,dig:true,dice:[1,2,3,4,5],firstDice:null,frz:[false,false,false,false,false],rc:0,rEnd:0,spd:[1,1,1,1,1],diceOwner:null,ts:Date.now()});
   // All critical room transitions use Firebase ETag compare-and-swap.
   async function mutateRoom(mutator, attempts=8){
@@ -200,6 +200,29 @@ function dieSVG(v,frz,foreign){
     document.querySelectorAll(".p-name").forEach(el=>{el.readOnly=true;el.disabled=true;el.tabIndex=-1;el.style.pointerEvents="none";el.style.cursor="default";});
   }
   function enterG(){if(typeof closeSplash==="function"){try{closeSplash();}catch(e){}}const sp=document.getElementById("splash");if(sp)sp.style.display="none";const rt=document.getElementById("root");if(rt)rt.style.display="block";if(typeof splashVisible!=="undefined")splashVisible=false;try{if(typeof buildUI==="function"&&!document.querySelector(".p-name"))buildUI();}catch(e){}try{if(typeof fitStage==="function")fitStage();}catch(e){}lockNames();syncUI(st,true);}
+  window.startKlooTest=function(count){
+    const n=Math.max(1,Math.min(4,Number(count)||1));
+    const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
+    const sp=document.getElementById("splash"),rt=document.getElementById("root");
+    testSnapshot={st:clone(st),slot,grid:clone(grid),players:clone(players),edCell:clone(edCell),turnBaseGrid:clone(window.turnBaseGrid),selR,selC,splashDisplay:sp?sp.style.display:"",rootDisplay:rt?rt.style.display:"",splashVisible:typeof splashVisible!=="undefined"?splashVisible:true,landKbdOpen:window.landKbdOpen,fieldVisible};
+    testMode=true;testFinished=false;testPlayerCount=n;rolling=false;passing=false;edCell=null;slot=0;selR=-1;selC=-1;window.landKbdOpen=false;fieldVisible=true;
+    const seeded=Array.from({length:16},()=>Array(12).fill(""));
+    for(let r=0;r<=12;r++)for(let c=0;c<n*3;c++)seeded[r][c]="0";
+    grid=seeded.map(rw=>[...rw]);players=Array.from({length:4},(_,i)=>i<n?("ТЕСТ-"+(i+1)):("ИГРОК-"+(i+1)));
+    const seats=Array.from({length:4},(_,i)=>i<n?{uid:UID,name:players[i],away:false,ping:Date.now(),lastSeen:Date.now(),hb:1}:null);
+    st=Object.assign(defSt(),{grid:seeded.map(rw=>[...rw]),players:[...players],seats,turn:0,dig:true,dice:[1,2,3,4,5],firstDice:null,frz:[false,false,false,false,false],rc:0,rEnd:0,spd:[1,1,1,1,1],diceOwner:null,turnBaseGrid:seeded.map(rw=>[...rw]),edCell:null});
+    window.turnBaseGrid=seeded.map(rw=>[...rw]);hash="";lastSeenRollSeq=null;
+    enterG();syncUI(st,true);dock();renderLocalVisibility();
+  };
+  window.exitKlooTest=function(){
+    if(!testSnapshot)return;
+    const snap=testSnapshot;testSnapshot=null;testMode=false;testFinished=false;testPlayerCount=0;rolling=false;passing=false;
+    slot=snap.slot;st=snap.st;grid=snap.grid||Array.from({length:16},()=>Array(12).fill(""));players=snap.players||["ИГРОК-1","ИГРОК-2","ИГРОК-3","ИГРОК-4"];edCell=snap.edCell||null;selR=snap.selR;selC=snap.selC;fieldVisible=snap.fieldVisible!==false;window.landKbdOpen=snap.landKbdOpen;
+    if(snap.turnBaseGrid)window.turnBaseGrid=snap.turnBaseGrid;else try{delete window.turnBaseGrid;}catch(e){}
+    const sp=document.getElementById("splash"),rt=document.getElementById("root");if(sp)sp.style.display=snap.splashDisplay;if(rt)rt.style.display=snap.rootDisplay;if(typeof splashVisible!=="undefined")splashVisible=snap.splashVisible;
+    hash="";if(st){syncUI(st,true);dock();renderLocalVisibility();}else{const d=document.getElementById("onl-dice-dock");if(d)d.style.display="none";}
+    if(typeof window.onKlooTestExit==="function")window.onKlooTestExit();
+  };
   function mountExitLeave(){
     const ex=document.querySelector("#modal-exit .modal-box"),gr=ex?.querySelector("div[style*='grid-template-columns']");if(!ex||!gr||document.getElementById("btn-leave-table"))return;
     const btns=Array.from(gr.querySelectorAll("button"));if(btns.length<4)return;
@@ -313,6 +336,16 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     const chanceChosen=(selR===15)||(edCell?.r===15);if(!st||slot!==st.turn||rolling||st.rc>=3||(chanceChosen&&st.rc>=1))return;
     window.landKbdOpen=false;if(typeof portKbdVis!=="undefined")portKbdVis=false;fieldVisible=true;renderLocalVisibility();rolling=true;
     const sp=[0,1,2,3,4].map(()=>0.55+Math.random()*1.15);let fin=null;
+    if(testMode){
+      if(testFinished){rolling=false;return;}
+      const nr=Number(st.rc||0)+1;
+      fin=Array.from({length:5},(_,i)=>(st.frz?.[i]&&nr>1)?Number(st.dice?.[i]||1):((crypto.getRandomValues(new Uint32Array(1))[0]%6)+1));
+      if(nr===1)st.firstDice=[...fin];
+      st.rc=nr;st.dice=fin;st.diceOwner=slot;st.spd=sp;st.rollSeq=(Number(st.rollSeq)||0)+1;st.rollStartedAt=Date.now();st.rEnd=st.rollStartedAt+4000;
+      st=Object.assign(defSt(),st);lastSeenRollSeq=Number(st.rollSeq)||0;syncUI(st,true);
+      anim(fin,sp,()=>{rolling=false;syncUI(st,true);dock();},Number(st.rollStartedAt)||Date.now());
+      return;
+    }
     try{
       const tx=await mutateRoom(raw=>{
         if(raw.turn!==slot||raw.seats?.[slot]?.uid!==UID||Number(raw.rc||0)>=3||(chanceChosen&&Number(raw.rc||0)>=1)||Number(raw.rEnd||0)>Date.now())return false;
@@ -361,7 +394,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     },remaining);
   }
   const _rst=window.resetGame;
-  if(typeof _rst==="function"){window.resetGame=async function(){if(st){if(slot!==0){alert("Сброс таблицы доступен только Игроку 1!");return;}_rst.apply(this,arguments);edCell=null;lock=true;dock();pendingWrite=mutateRoom(raw=>{if(raw.seats?.[0]?.uid!==UID)return false;raw.grid=grid.map(rw=>[...rw]);raw.turnBaseGrid=raw.grid.map(rw=>[...rw]);raw.turn=0;raw.rc=0;raw.firstDice=null;raw.rEnd=0;raw.frz=[false,false,false,false,false];raw.diceOwner=null;raw.edCell=null;}).then(tx=>{if(tx.ok){st=Object.assign(defSt(),tx.state);syncUI(st,true);}else if(tx.state){st=Object.assign(defSt(),tx.state);syncUI(st,true);}}).catch(()=>{}).finally(()=>{lock=false;});}else{_rst.apply(this,arguments);}};}
+  if(typeof _rst==="function"){window.resetGame=async function(){if(testMode){showGameNotice("В тестовом режиме сброс недоступен. Завершите тест или выйдите.");return;}if(st){if(slot!==0){alert("Сброс таблицы доступен только Игроку 1!");return;}_rst.apply(this,arguments);edCell=null;lock=true;dock();pendingWrite=mutateRoom(raw=>{if(raw.seats?.[0]?.uid!==UID)return false;raw.grid=grid.map(rw=>[...rw]);raw.turnBaseGrid=raw.grid.map(rw=>[...rw]);raw.turn=0;raw.rc=0;raw.firstDice=null;raw.rEnd=0;raw.frz=[false,false,false,false,false];raw.diceOwner=null;raw.edCell=null;}).then(tx=>{if(tx.ok){st=Object.assign(defSt(),tx.state);syncUI(st,true);}else if(tx.state){st=Object.assign(defSt(),tx.state);syncUI(st,true);}}).catch(()=>{}).finally(()=>{lock=false;});}else{_rst.apply(this,arguments);}};}
   let passing=false;
   let gameNoticeTimer=null;
   function showGameNotice(message){
@@ -389,6 +422,18 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     }
     if(!st||slot<0||slot>3||rolling||passing)return;
     if(st.dig&&!edCell){showGameNotice("Сначала запишите очки в свою колонку!");return;}
+    if(testMode){
+      if(testFinished)return;
+      if(st.dig&&edCell){const value=String(grid?.[edCell.r]?.[edCell.c]??"").trim();if(!value||!isAllowedVal(edCell.r,edCell.c,value,false)){showGameNotice("Неверное значение для этого броска!");return;}}
+      passing=true;
+      st.grid=Array.from({length:16},(_,r)=>Array.from({length:12},(_,c)=>String(grid?.[r]?.[c]??"")));
+      const allDone=Array.from({length:testPlayerCount},(_,i)=>cntF(st.grid,i)>=48).every(Boolean);
+      st.rc=0;st.firstDice=null;st.frz=Array(5).fill(false);st.rEnd=0;st.diceOwner=null;st.edCell=null;
+      if(allDone){testFinished=true;passing=false;edCell=null;syncUI(st,true);dock();if(typeof window.showKlooTestFinished==="function")window.showKlooTestFinished();return;}
+      const next=nxtT(st,slot);st.turn=next;slot=next;st.turnBaseGrid=st.grid.map(rw=>[...rw]);window.turnBaseGrid=st.turnBaseGrid.map(rw=>[...rw]);edCell=null;
+      if(typeof portKbdVis!=="undefined")portKbdVis=false;const pk=document.getElementById("port-kbd-overlay");if(pk)pk.style.display="none";
+      if(typeof selR!=="undefined"){selR=-1;selC=-1;}passing=false;syncUI(st,true);dock();return;
+    }
     passing=true;try{await pendingWrite;}catch(e){}
     let committed=false,latest=null;
     for(let attempt=0;attempt<5&&!committed;attempt++){
@@ -441,7 +486,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
   // Serialize presence writes so a delayed heartbeat cannot overwrite a later hide/show event.
   let presenceQueue=Promise.resolve();
   const writePresence=aw=>{
-    if(slot<0||slot>3)return presenceQueue;
+    if(testMode||slot<0||slot>3)return presenceQueue;
     presenceQueue=presenceQueue.catch(()=>{}).then(()=>mutateRoom(raw=>{
       if(raw.seats?.[slot]?.uid!==UID)return false;
       raw.seats[slot].away=Boolean(aw);
@@ -593,6 +638,7 @@ if(typeof buildUI==="function"&&!buildUI._onlSync){const _ob=buildUI;buildUI=fun
   });
   setInterval(async()=>{
     mountSw();
+    if(testMode)return;
     if(slot>=0&&slot<=3&&lostSince){
       const el=Date.now()-lostSince;
       if(el>=22000)updLostBanner(el);
