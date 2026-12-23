@@ -1805,7 +1805,14 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
   let pendingEntry = null;
   let lastCenterTap = 0;
   splash.addEventListener("click", function (event) {
-    if (event.target.closest("#sp-yt, #sp-mute, #sp-gear, #sp-exit-btn, #sp-fs-btn, .sp-btn")) return;
+    if (event.target.closest("#sp-yt, #sp-mute, #sp-gear, #sp-exit-btn, #sp-fs-btn, .sp-btn")) {
+      if (pendingEntry) {
+        clearTimeout(pendingEntry);
+        pendingEntry = null;
+      }
+      lastCenterTap = 0;
+      return;
+    }
 
     event.preventDefault();
     event.stopPropagation();
@@ -1837,6 +1844,7 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
     const rect = hint.getBoundingClientRect();
     const padding = Math.max(24, height * 0.055);
     const inEntryBand = y >= rect.top - padding && y <= rect.bottom + padding;
+    lastCenterTap = 0;
     if (!inEntryBand) return;
 
     if (pendingEntry) clearTimeout(pendingEntry);
