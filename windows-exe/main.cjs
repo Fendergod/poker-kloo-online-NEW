@@ -88,6 +88,11 @@ function startLocalServer() {
             }
           })();
           </script>`;
+          // Mirror the online record-opening handler: suppress settings restoration
+          // while switching from the leaderboard into a selected leader's game.
+          const onlineRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ closeModal("modal-leaders"); closeModal("modal-settings"); enterLeaderView(it); };';
+          const offlineRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ window.__leaderOpeningRecord=true; closeModal("modal-leaders"); window.__leaderOpeningRecord=false; closeModal("modal-settings"); enterLeaderView(it); };';
+          html = html.replace(onlineRecordHandler, offlineRecordHandler);
           const patchedHtml = html.includes("</body>")
             ? html.replace("</body>", leaderboardFlowFix + "</body>")
             : html + leaderboardFlowFix;
