@@ -35,6 +35,11 @@ jobs:
       - name: Get native Poker KLOO icon
         run: curl.exe -L --fail https://raw.githubusercontent.com/Fendergod/poker-kloo-online-NEW/main/dice.ico -o ..\dice.ico
 
+      - name: Prepare Windows icon
+        run: |
+          python -m pip install --quiet pillow
+          python -c "from PIL import Image; im=Image.open(r'..\dice.ico').convert('RGBA'); im.resize((256,256), Image.Resampling.LANCZOS).save(r'..\dice-build.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
+
       - name: Install build dependencies
         run: npm install
 
