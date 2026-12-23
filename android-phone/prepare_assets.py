@@ -131,7 +131,7 @@ ANDROID_SPLASH_SCRIPT = r"""
     if (y < rect.top - padding || y > rect.bottom + padding) return;
     // Online has a distinct lobby-entry flow; preserve it instead of merely
     // hiding its splash. Offline enters directly into the game via closeSplash().
-    if (/\\/online\\//.test(location.pathname) && typeof window.openLobby === "function") {
+    if (/\/online\//.test(location.pathname) && typeof window.openLobby === "function") {
       window.openLobby();
       return;
     }
