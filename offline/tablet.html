@@ -1517,6 +1517,7 @@ exitLeaderView = function() {
 html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !important; overflow: hidden !important; }
 #splash { z-index: 900 !important; }
 #sp-mute, #sp-gear, #sp-fs-btn, #sp-exit-btn { z-index: 950 !important; pointer-events: auto !important; }
+html.poker-kloo-desktop #sp-fs-btn { display: none !important; visibility: hidden !important; pointer-events: none !important; }
 #modal-settings { z-index: 990 !important; }
 #modal-settings .modal-box { padding-top: 22px !important; padding-bottom: 22px !important; }
 #lbl-sum-yes, #lbl-sum-no { font-family: 'BookmanLocal', Georgia, serif !important; font-size: 14px !important; font-weight: 900 !important; line-height: 1.25 !important; }
@@ -1702,6 +1703,15 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
   const splash = document.getElementById("splash");
   if (!desktop || !desktop.isDesktop || !splash) return;
 
+  // Desktop owns splash input. Remove the legacy inline handler before it can
+  // launch the game on the first half of a double-click.
+  document.documentElement.classList.add("poker-kloo-desktop");
+  splash.onclick = null;
+  splash.removeAttribute("onclick");
+
+  // The old fullscreen button belongs to the browser build only.
+  document.getElementById("sp-fs-btn")?.remove();
+
   if (!document.getElementById("sp-exit-btn")) {
     const btn = document.createElement("button");
     btn.id = "sp-exit-btn";
@@ -1719,13 +1729,15 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
 
   let lastCenterTap = 0;
   splash.addEventListener("click", function (event) {
-    if (event.target.closest("#sp-yt, #sp-mute, #sp-gear, #sp-exit-btn, #sp-fs-btn, .sp-btn")) {
+    if (event.target.closest("#sp-yt, #sp-mute, #sp-gear, #sp-exit-btn, .sp-btn")) {
       lastCenterTap = 0;
       return;
     }
 
+    // Run in capture phase and suppress every legacy splash click handler.
     event.preventDefault();
     event.stopPropagation();
+    event.stopImmediatePropagation();
 
     const width = window.innerWidth;
     const height = window.innerHeight;
@@ -1753,8 +1765,7 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
     const inEntryBand = y >= rect.top - padding && y <= rect.bottom + padding;
     if (!inEntryBand) return;
 
-    if (typeof window.openLobby === "function") window.openLobby();
-    else if (typeof window.closeSplash === "function") window.closeSplash();
+    if (typeof window.closeSplash === "function") window.closeSplash();
   }, true);
 })();
 </script></body>
