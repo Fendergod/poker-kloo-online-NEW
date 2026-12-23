@@ -22,6 +22,21 @@ html = html.replace(
     "if(!window.PokerKlooDesktop?.isDesktop && 'serviceWorker' in navigator)",
     "if(!window.PokerKlooDesktop?.isDesktop && !(window.Android && Android.isAndroidApp()) && 'serviceWorker' in navigator)"
 )
+# Restore the normal offline entry transition. The mobile offline page calls
+# closeSplash() from onSplashClick(), but this function was missing here.
+if "function closeSplash()" not in html:
+    marker = "function onSplashClick(e) {"
+    close_fn = """function closeSplash() {
+  splashVisible = false;
+  stopMusic();
+  document.getElementById("splash").style.display = "none";
+  if (window.Android && Android.setOrient) Android.setOrient(getCfg().orient);
+  setTimeout(fitStage, 150);
+}
+"""
+    if marker not in html:
+        raise RuntimeError("Could not find offline onSplashClick() insertion point")
+    html = html.replace(marker, close_fn + marker, 1)
 offline_page.write_text(html, encoding="utf-8")
 
 icon_dir = APP / "src" / "main" / "res" / "drawable-nodpi"
@@ -114,6 +129,15 @@ for folder in ("offline", "online"):
     # Keep the user's speaker preference when navigating between offline and online.
     # Both pages share the same WebView origin and localStorage.
     source = source.replace("setCfg({muted:true,keySound:false});", "setCfg({keySound:false});")
+    # If Android blocks autoplay, the game correctly switches to muted mode;
+    # refresh the splash speaker icon at the same time as the saved setting.
+    audio_fallback = 'setCfg({muted:true}); if(typeof syncSettingsUI==="function") syncSettingsUI();'
+    if audio_fallback in source:
+        source = source.replace(
+            audio_fallback,
+            audio_fallback + ' if(typeof updateSplashUI==="function") updateSplashUI();',
+            1
+        )
     if "poker-kloo-android-text-scale" not in source:
         source = source.replace("</head>", ANDROID_TEXT_SCALE_STYLE + "\n</head>")
     if 'id="poker-kloo-android-splash"' not in source:
