@@ -511,14 +511,23 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     if(partial&&s==="-")return r<=5;
     let allowed;
     if(r===15){
-      // Chance is based on the first throw and the saved grid at the start
-      // of this player's turn. Prefer the state snapshot over the window
-      // mirror, which can be stale while the test UI is being synchronized.
-      const first=Array.isArray(st.firstDice)&&st.firstDice.length===5?st.firstDice:(Number(st.rc)>0&&Array.isArray(st.dice)&&st.dice.length===5?st.dice:null);
-      const source=(testMode&&Array.isArray(st.turnBaseGrid))?st.turnBaseGrid:
-        (Array.isArray(st.turnBaseGrid)?st.turnBaseGrid:
-        (Array.isArray(window.turnBaseGrid)?window.turnBaseGrid:st.grid));
-      allowed=first?okDice(15,first,1,c,source,first):[0];
+      // Test Chance uses exactly two live inputs: this column's current zero
+      // cells (excluding School rows 0-5), and the dice currently on screen.
+      // No firstDice or turn-start snapshot is involved.
+      allowed=[0];
+      if(testMode&&Number(st.rc)>0&&Array.isArray(st.dice)&&st.dice.length===5){
+        for(let gr=6;gr<=14;gr++){
+          if(String(grid[gr]?.[c]??"").trim()==="0"){
+            for(const value of okDice(gr,st.dice,st.rc,c,grid,null)){
+              if(value>0)allowed.push(value);
+            }
+          }
+        }
+      }else{
+        const first=Array.isArray(st.firstDice)&&st.firstDice.length===5?st.firstDice:(Number(st.rc)>0&&Array.isArray(st.dice)&&st.dice.length===5?st.dice:null);
+        const source=Array.isArray(st.turnBaseGrid)?st.turnBaseGrid:(Array.isArray(window.turnBaseGrid)?window.turnBaseGrid:st.grid);
+        allowed=first?okDice(15,first,1,c,source,first):[0];
+      }
     }else{
       allowed=okDice(r,st.dice,st.rc,c,st.grid,st.firstDice);
     }
