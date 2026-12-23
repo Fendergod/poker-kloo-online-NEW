@@ -129,8 +129,12 @@ ANDROID_SPLASH_SCRIPT = r"""
     const rect = hint.getBoundingClientRect();
     const padding = Math.max(24, height * .055);
     if (y < rect.top - padding || y > rect.bottom + padding) return;
-    // Use the page's normal entry routine where available. The offline page in
-    // this branch has no closeSplash(), so reproduce its full layout transition.
+    // Online has a distinct lobby-entry flow; preserve it instead of merely
+    // hiding its splash. Offline enters directly into the game via closeSplash().
+    if (/\\/online\\//.test(location.pathname) && typeof window.openLobby === "function") {
+      window.openLobby();
+      return;
+    }
     if (typeof window.__killIntroNow === "function") window.__killIntroNow();
     if (typeof closeSplash === "function") {
       closeSplash();
