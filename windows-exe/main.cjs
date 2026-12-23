@@ -27,7 +27,7 @@ const mimeTypes = {
 };
 
 function startLocalServer() {
-  const gameRoot = app.getAppPath();
+  const gameRoot = app.isPackaged ? path.join(process.resourcesPath, "game") : path.resolve(__dirname, "..");
 
   server = http.createServer((req, res) => {
     let pathname;
