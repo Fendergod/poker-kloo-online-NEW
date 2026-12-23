@@ -115,7 +115,8 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 900,
-    maximized: true,
+    fullscreen: true,
+    icon: app.isPackaged ? path.join(process.resourcesPath, "dice.ico") : path.join(__dirname, "..", "dice.ico"),
     minWidth: 960,
     minHeight: 640,
     show: false,
@@ -130,13 +131,6 @@ function createWindow() {
     }
   });
 
-  // The game pages contain a browser Fullscreen API button. The desktop shell
-  // owns the maximized window state, so hide that button on every page load;
-  // mode switching navigates within this same window and keeps it maximized.
-  mainWindow.webContents.on("dom-ready", () => {
-    mainWindow.webContents.insertCSS("#sp-fs-btn { display: none !important; }").catch(() => {});
-  });
-
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith("https://")) shell.openExternal(url);
     return { action: "deny" };
@@ -148,7 +142,10 @@ function createWindow() {
     if (url.startsWith("https://")) shell.openExternal(url);
   });
 
-  mainWindow.once("ready-to-show", () => mainWindow.show());
+  mainWindow.once("ready-to-show", () => {
+    mainWindow.setFullScreen(true);
+    mainWindow.show();
+  });
   mainWindow.on("closed", () => { mainWindow = null; });
   mainWindow.loadURL(localOrigin + "/offline/index.html");
 }
