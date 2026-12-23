@@ -31,8 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: windows-exe/package.json
 
       - name: Install build dependencies
         run: npm install
