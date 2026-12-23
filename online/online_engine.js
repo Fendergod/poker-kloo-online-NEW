@@ -508,7 +508,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
   function isAllowedVal(r,c,raw,partial){
     const s=String(raw||"").trim();if(!s)return true;
     if(partial&&s==="-")return r<=5;
-    const chanceTest=(testMode&&r===15);const chanceDice=chanceTest?(Array.isArray(st.firstDice)?st.firstDice:st.dice):st.dice;const chanceGrid=chanceTest&&Array.isArray(window.turnBaseGrid)?window.turnBaseGrid:st.grid;const allowed=okDice(r,chanceDice,chanceTest?1:st.rc,c,chanceGrid,chanceTest?chanceDice:st.firstDice).filter(v=>(VALID_VALUES[r]||[]).includes(v)).map(String);
+    const allowed=okDice(r,st.dice,st.rc,c,st.grid,st.firstDice).filter(v=>(VALID_VALUES[r]||[]).includes(v)).map(String);
     if(partial)return allowed.some(a=>a===s||(a.startsWith(s)&&s.length<a.length));
     return allowed.includes(s);
   }
