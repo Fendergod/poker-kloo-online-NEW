@@ -17,7 +17,7 @@
   var isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
   var minSide = Math.min(window.screen.width || window.innerWidth, window.screen.height || window.innerHeight);
-  var target = "tablet.html?v=46";
+  var target = "tablet.html?v=47";
   if (isIPhone) target = "ios.html?v=44";
   else if (isTouch && !isIPad && minSide < 600) target = "mobile.html?v=47";
 
