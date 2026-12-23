@@ -36,10 +36,13 @@ if not re.search(r"\bfunction\s+closeSplash\s*\(", html):
   document.getElementById("splash").style.display = "none";
   if (window.Android && Android.setOrient) Android.setOrient(getCfg().orient);
   setTimeout(function () {
-    if (typeof buildUI === "function") buildUI();
-    if (typeof fitStage === "function") fitStage();
-    if (typeof adjustAllNames === "function") adjustAllNames();
-    window.dispatchEvent(new Event("resize"));
+    // The game board is already built during page initialization. Do not rebuild
+    // it while leaving the splash: only reveal and size the existing board.
+    var stage = document.getElementById("stage");
+    if (stage) { stage.style.display = "flex"; stage.style.visibility = "visible"; }
+    try { if (typeof fitStage === "function") fitStage(); } catch (e) {}
+    try { if (typeof adjustAllNames === "function") adjustAllNames(); } catch (e) {}
+    try { window.dispatchEvent(new Event("resize")); } catch (e) {}
   }, 180);
 }
 """
@@ -118,7 +121,7 @@ ANDROID_SPLASH_SCRIPT = r"""
         if (typeof getCfg === "function" && Android.setOrient) Android.setOrient(getCfg().orient);
       } catch (_) {}
       setTimeout(function () {
-        try { if (typeof buildUI === "function") buildUI(); } catch (_) {}
+        try { var stage = document.getElementById("stage"); if (stage) { stage.style.display = "flex"; stage.style.visibility = "visible"; } } catch (_) {}
         try { if (typeof fitStage === "function") fitStage(); } catch (_) {}
         try { if (typeof adjustAllNames === "function") adjustAllNames(); } catch (_) {}
         try { if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("resize")); } catch (_) {}
@@ -141,7 +144,7 @@ for folder in ("offline", "online"):
     # Default to muted on first launch; once chosen, persist it across modes and launches.
     source = re.sub(
         r'try \{ return Object\.assign\(\{muted:(?:false|true), theme:"light", orient:"portrait", autoStep:false, keySound:false\}, JSON\.parse\(localStorage\.getItem\("poker_cfg"\)\|\|"\{\}"\)\); \}',
-        'try { const raw = JSON.parse(localStorage.getItem("poker_cfg")||"{}"); const c = Object.assign({muted:true, theme:"light", orient:"portrait", autoStep:false, keySound:false}, raw); const m = localStorage.getItem("poker_phone_muted"); if (m !== null) c.muted = m === "1"; else localStorage.setItem("poker_phone_muted", c.muted ? "1" : "0"); return c; }',
+        'try { const raw = JSON.parse(localStorage.getItem("poker_cfg")||"{}"); const c = Object.assign({muted:true, theme:"light", orient:"portrait", autoStep:false, keySound:false}, raw); const v = localStorage.getItem("poker_phone_sound_pref_v2"); if (v === null) { c.muted = true; localStorage.setItem("poker_phone_muted", "1"); localStorage.setItem("poker_phone_sound_pref_v2", "1"); } else { const m = localStorage.getItem("poker_phone_muted"); if (m !== null) c.muted = m === "1"; } return c; }',
         source
     )
     source = source.replace(
