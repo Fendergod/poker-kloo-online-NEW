@@ -1,0 +1,45 @@
+{
+  "name": "poker-kloo-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop wrapper for Poker KLOO online/offline game",
+  "main": "main.cjs",
+  "scripts": {
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.fendergod.pokerkloo",
+    "productName": "Poker KLOO",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "package.json",
+      "offline/**/*",
+      "online/**/*",
+      "icon-512.png",
+      "manifest.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Poker-KLOO-${version}-portable.${ext}"
+    },
+    "portable": {
+      "requestExecutionLevel": "user"
+    }
+  }
+}
