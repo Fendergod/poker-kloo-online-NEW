@@ -1,0 +1,49 @@
+name: Build Poker Online Android Phone APK
+
+on:
+  push:
+    branches:
+      - build/android-phone-2026-12-23
+    paths:
+      - "android-phone/**"
+      - "offline/mobile.html"
+      - "online/mobile.html"
+      - "icon-512.png"
+      - ".github/workflows/build-android-phone.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare bundled phone game
+        run: python android-phone/prepare_assets.py
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build debug APK
+        working-directory: android-phone
+        run: gradle --no-daemon assembleDebug
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Покер Онлайн — Телефон
+          path: android-phone/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
