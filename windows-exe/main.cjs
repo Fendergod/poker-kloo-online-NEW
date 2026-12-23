@@ -91,7 +91,7 @@ function startLocalServer() {
           // Mirror the online record-opening handler: suppress settings restoration
           // while switching from the leaderboard into a selected leader's game.
           const onlineRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ closeModal("modal-leaders"); closeModal("modal-settings"); enterLeaderView(it); };';
-          const offlineRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ window.__leaderOpeningRecord=true; closeModal("modal-leaders"); window.__leaderOpeningRecord=false; closeModal("modal-settings"); enterLeaderView(it); };';
+          const offlineRecordHandler = 'row.querySelector(".slot-name").onclick=()=>{ window.__leaderOpeningRecord=true; try { window.closeModal("modal-leaders"); window.closeModal("modal-settings"); window.enterLeaderView(it); } finally { window.__leaderOpeningRecord=false; } };';
           html = html.replace(onlineRecordHandler, offlineRecordHandler);
           const patchedHtml = html.includes("</body>")
             ? html.replace("</body>", leaderboardFlowFix + "</body>")
