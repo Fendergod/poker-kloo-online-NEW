@@ -311,7 +311,9 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     d.querySelectorAll(".onl-die").forEach(el=>el.onpointerdown=async e=>{
       e.preventDefault();e.stopPropagation();
       if(myT&&!rolling&&st.rc>0&&st.rc<3){
-        const i=+el.dataset.i,desired=!Boolean(st.frz[i]);st.frz[i]=desired;lastFrzTs=Date.now();freezePending++;lock=true;dock();
+        const i=+el.dataset.i,desired=!Boolean(st.frz[i]);st.frz[i]=desired;lastFrzTs=Date.now();
+        if(testMode){dock();return;}
+        freezePending++;lock=true;dock();
         freezeQueue=freezeQueue.catch(()=>{}).then(async()=>{
           const tx=await mutateRoom(raw=>{
             if(raw.turn!==slot||raw.seats?.[slot]?.uid!==UID||Number(raw.rc||0)<=0||Number(raw.rc||0)>=3||Number(raw.rEnd||0)>Date.now())return false;
@@ -483,7 +485,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
   }
   let lastUserActivity=Date.now();
   ["pointerdown","keydown","touchstart","click"].forEach(ev=>document.addEventListener(ev,()=>{lastUserActivity=Date.now();},{passive:true}));
-  const pushNow=()=>{if(st&&slot>=0&&slot<=3){pendingWrite=mutateRoom(raw=>{if(raw.seats?.[slot]?.uid!==UID||raw.turn!==slot)return false;for(let r=0;r<16;r++)for(let c=slot*3;c<slot*3+3;c++)raw.grid[r][c]=grid[r][c]??"";raw.seats[slot].ping=Date.now();raw.seats[slot].lastSeen={".sv":"timestamp"};raw.seats[slot].away=false;}).catch(()=>{});}};
+  const pushNow=()=>{if(!testMode&&st&&slot>=0&&slot<=3){pendingWrite=mutateRoom(raw=>{if(raw.seats?.[slot]?.uid!==UID||raw.turn!==slot)return false;for(let r=0;r<16;r++)for(let c=slot*3;c<slot*3+3;c++)raw.grid[r][c]=grid[r][c]??"";raw.seats[slot].ping=Date.now();raw.seats[slot].lastSeen={".sv":"timestamp"};raw.seats[slot].away=false;}).catch(()=>{});}};
   // Serialize presence writes so a delayed heartbeat cannot overwrite a later hide/show event.
   let presenceQueue=Promise.resolve();
   const writePresence=aw=>{
