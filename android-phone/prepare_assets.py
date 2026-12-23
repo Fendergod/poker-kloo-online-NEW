@@ -19,19 +19,23 @@ html = offline_page.read_text(encoding="utf-8")
 # implementations from the matching online page into the Android bundle only.
 online_html = (WWW / "online" / "mobile.html").read_text(encoding="utf-8")
 if not re.search(r"\bfunction\s+svgIcon\s*\(", html):
-    svg_match = re.search(r"function svgIcon\(kind\) \{[\s\S]*?\n\}(?=\n\nfunction dieSvg)", online_html)
-    if not svg_match:
+    svg_start = online_html.find("function svgIcon(kind) {")
+    svg_end = online_html.find("\nfunction dieSvg(v) {", svg_start)
+    if svg_start < 0 or svg_end < 0:
         raise RuntimeError("Could not find canonical svgIcon() in online/mobile.html")
+    svg_helper = online_html[svg_start:svg_end].rstrip()
     marker = "function dieSvg(v) {"
     if marker not in html:
         raise RuntimeError("Could not find offline dieSvg() insertion point")
-    html = html.replace(marker, svg_match.group(0) + "\n\n" + marker, 1)
+    html = html.replace(marker, svg_helper + "\n\n" + marker, 1)
 if not re.search(r"\bfunction\s+showSplash\s*\(", html):
-    show_match = re.search(r"function showSplash\(\) \{[^\n]*\}", online_html)
-    if not show_match:
+    show_start = online_html.find("function showSplash() {")
+    show_end = online_html.find("\n", show_start)
+    if show_start < 0 or show_end < 0:
         raise RuntimeError("Could not find canonical showSplash() in online/mobile.html")
+    show_helper = online_html[show_start:show_end].rstrip()
     marker = "function dieSvg(v) {"
-    html = html.replace(marker, show_match.group(0) + "\n\n" + marker, 1)
+    html = html.replace(marker, show_helper + "\n\n" + marker, 1)
 # The phone page contains legacy intro hooks that call a function absent from this build.
 # Guard those optional hooks so they cannot abort closeSplash() before the game appears.
 html = html.replace("window.__killIntroNow();", 'if (typeof window.__killIntroNow === "function") window.__killIntroNow();')
