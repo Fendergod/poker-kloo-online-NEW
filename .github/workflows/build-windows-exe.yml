@@ -32,6 +32,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Get native Poker KLOO icon
+        run: curl.exe -L --fail https://raw.githubusercontent.com/Fendergod/poker-kloo-online-NEW/main/dice.ico -o ..\dice.ico
+
       - name: Install build dependencies
         run: npm install
 
