@@ -90,8 +90,7 @@
     else if(row===15&&typeof col==="number"&&col>=0){
       const g=Array.isArray(sourceGrid)?sourceGrid:grid;
       const fd=Array.isArray(firstDice)?firstDice:(rn===1?dice:null);
-      let all15=Array.isArray(g);for(let rr=0;rr<15&&all15;rr++){if(!(g[rr]&&String(g[rr][col]??"").trim()!==""))all15=false;}
-      if(all15&&Array.isArray(fd)&&fd.length===5){for(let gr=6;gr<=14;gr++){if(String(g[gr]?.[col]??"").trim()==="0"){okDice(gr,fd,1,col,g,fd).forEach(v=>{if(v>0)res.add(v);});}}}
+      if(Array.isArray(fd)&&fd.length===5){for(let gr=0;gr<=14;gr++){if(String(g[gr]?.[col]??"").trim()==="0"){okDice(gr,fd,1,col,g,fd).forEach(v=>{if(v>0)res.add(v);});}}}
     }
     return Array.from(res);
   }
@@ -209,6 +208,8 @@ function dieSVG(v,frz,foreign){
     testMode=true;testFinished=false;testPlayerCount=n;rolling=false;passing=false;edCell=null;slot=0;selR=-1;selC=-1;window.landKbdOpen=false;fieldVisible=true;
     const seeded=Array.from({length:16},()=>Array(12).fill(""));
     for(let r=0;r<=12;r++)for(let c=0;c<n*3;c++)seeded[r][c]="0";
+    // Seed 180 points in the Poker cell of the first game for every test player.
+    for(let i=0;i<n;i++)seeded[13][i*3]="180";
     grid=seeded.map(rw=>[...rw]);players=Array.from({length:4},(_,i)=>i<n?("ТЕСТ-"+(i+1)):("ИГРОК-"+(i+1)));
     const seats=Array.from({length:4},(_,i)=>i<n?{uid:UID,name:players[i],away:false,ping:Date.now(),lastSeen:Date.now(),hb:1}:null);
     st=Object.assign(defSt(),{grid:seeded.map(rw=>[...rw]),players:[...players],seats,turn:0,dig:true,dice:[1,2,3,4,5],firstDice:null,frz:[false,false,false,false,false],rc:0,rEnd:0,spd:[1,1,1,1,1],diceOwner:null,turnBaseGrid:seeded.map(rw=>[...rw]),edCell:null});
