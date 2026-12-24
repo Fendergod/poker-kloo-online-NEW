@@ -1160,7 +1160,7 @@ function inputChar(ch) {
   if (getCfg().autoStep && nxt!=="" && nxt!=="-") {
     const al = VALID_VALUES[selR].map(String), hl = al.some(s=>s.startsWith(nxt)&&s.length>nxt.length);
     if (!hl || selR === 11 || selR === 12) autoStepTimer = setTimeout(()=>{ sanitizeCell(selR, selC); if (selR>=0 && selC>=0) { lastR=selR; lastC=selC; } selR=-1; selC=-1; refreshAll(); }, 150);
-    else if (al.includes(nxt)) autoStepTimer = setTimeout(()=>{ sanitizeCell(selR, selC); if (selR>=0 && selC>=0) { lastR=selR; lastC=selC; } selR=-1; selC=-1; refreshAll(); }, 2000);
+    else if (al.includes(nxt) && selR !== 15) autoStepTimer = setTimeout(()=>{ sanitizeCell(selR, selC); if (selR>=0 && selC>=0) { lastR=selR; lastC=selC; } selR=-1; selC=-1; refreshAll(); }, 2000);
   }
 }
 function backspace() { if (!viewOnly && selR>=0 && selC>=0 && grid[selR][selC]) { replaceOnType=false; playKeySound(false); grid[selR][selC]=grid[selR][selC].slice(0,-1); refreshAll(); } }
