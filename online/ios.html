@@ -1351,6 +1351,8 @@ function onCellDblClick(r, c) {
 
 selectCell = function(r, c) {
   if (viewOnly) return;
+  // Cancel delayed auto-commit from the previous cell before changing selection.
+  if (autoStepTimer) { clearTimeout(autoStepTimer); autoStepTimer = null; }
   if (selR >= 0 && selC >= 0 && (selR !== r || selC !== c)) sanitizeCell(selR, selC);
   replaceOnType = true; selR = r; selC = c; lastR = r; lastC = c; refreshAll();
 };
