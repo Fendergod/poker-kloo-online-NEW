@@ -534,15 +534,15 @@ body.kloo-pc-browser .kloo-award-ok{display:block!important;margin:6px auto 0!im
 @media(max-height:520px){body.kloo-pc-browser .kloo-award-shell{width:min(84vw,62vh)!important}body.kloo-pc-browser .kloo-award-ok{margin-top:3px!important;padding:5px 28px!important}}
 </style>
 <style id="kloo-pc-winner-notice-style">
-body.kloo-pc-browser .kloo-pc-winner-modal{align-items:center!important;justify-content:center!important;padding:12px!important;z-index:10060!important;background:rgba(0,0,0,.9)!important;box-sizing:border-box!important}
-body.kloo-pc-browser .kloo-pc-winner-box{max-width:480px!important;width:min(92vw,480px)!important;text-align:center!important;padding:14px 18px!important;border:5px ridge #f4cf67!important;border-radius:20px!important;background:radial-gradient(ellipse at center,#252525 0%,#080808 78%)!important;box-shadow:0 0 0 2px #4c2c06,0 0 28px rgba(255,194,50,.55),inset 0 0 9px #fff3bd!important;box-sizing:border-box!important;gap:12px!important}
-body.kloo-pc-browser .kloo-pc-winner-title{font-size:22px!important;color:#ffe68a!important;text-shadow:0 2px 3px #431900,0 0 5px #ffcf52!important}
-body.kloo-pc-browser .kloo-pc-winner-names{font-size:18px;font-weight:900;line-height:1.2;color:#fff4c9;overflow-wrap:anywhere;margin-top:0;text-shadow:0 2px 2px #431900}
-body.kloo-pc-browser .kloo-pc-winner-names:empty{display:none}
-body.kloo-pc-browser .kloo-pc-winner-rule{height:2px;background:#FFEA00;width:82%;align-self:center}
-body.kloo-pc-browser .kloo-pc-winner-text{font-size:18px;font-weight:bold;line-height:1.4;color:#FFF;overflow-wrap:anywhere}
-body.kloo-pc-browser .kloo-pc-winner-box > .m-btn{background:linear-gradient(#e9bd50,#9b6412)!important;border:2px solid #fff0a8!important;color:#251500!important;font-weight:900!important;min-width:120px!important}
-@media(max-height:520px){body.kloo-pc-browser .kloo-pc-winner-box{padding:9px 14px!important;gap:8px!important}}
+#modal-pc-winner-notice.kloo-pc-winner-modal{align-items:center!important;justify-content:center!important;padding:12px!important;z-index:10060!important;background:rgba(0,0,0,.9)!important;box-sizing:border-box!important}
+#modal-pc-winner-notice .kloo-pc-winner-box{max-width:480px!important;width:min(92vw,480px)!important;text-align:center!important;padding:14px 18px!important;border:5px ridge #f4cf67!important;border-radius:20px!important;background:radial-gradient(ellipse at center,#252525 0%,#080808 78%)!important;box-shadow:0 0 0 2px #4c2c06,0 0 28px rgba(255,194,50,.55),inset 0 0 9px #fff3bd!important;box-sizing:border-box!important;gap:12px!important}
+#modal-pc-winner-notice .kloo-pc-winner-title{font-size:22px!important;color:#ffe68a!important;text-shadow:0 2px 3px #431900,0 0 5px #ffcf52!important}
+#modal-pc-winner-notice .kloo-pc-winner-names{font-size:18px;font-weight:900;line-height:1.2;color:#fff4c9;overflow-wrap:anywhere;margin-top:0;text-shadow:0 2px 2px #431900}
+#modal-pc-winner-notice .kloo-pc-winner-names:empty{display:none}
+#modal-pc-winner-notice .kloo-pc-winner-rule{height:2px;background:#FFEA00;width:82%;align-self:center}
+#modal-pc-winner-notice .kloo-pc-winner-text{font-size:18px;font-weight:bold;line-height:1.4;color:#FFF;overflow-wrap:anywhere}
+#modal-pc-winner-notice .kloo-pc-winner-box > .m-btn{background:linear-gradient(#e9bd50,#9b6412)!important;border:2px solid #fff0a8!important;color:#251500!important;font-weight:900!important;min-width:120px!important}
+@media(max-height:520px){#modal-pc-winner-notice .kloo-pc-winner-box{padding:9px 14px!important;gap:8px!important}}
 </style>
 <style id="kloo-device-winner-text-style">
 .kloo-award-art.kloo-award-text-frame{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;background:radial-gradient(ellipse at center,#252525 0%,#080808 78%)!important;box-sizing:border-box!important}
@@ -1325,6 +1325,10 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
 }
 
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
+  const scorePlayer=Array.isArray(winnerIndexes)&&winnerIndexes.length?winnerIndexes[0]:pIdx;
+  const scoreCell=document.getElementById(`gt-${scorePlayer}`);
+  const visibleScore=scoreCell?Number(String(scoreCell.textContent||"").trim()):NaN;
+  if(Number.isFinite(visibleScore))score=visibleScore;
   if(window.klooTestModeActive||viewOnly||(isKlooPCBrowser()&&splashVisible))return;
   const curSnap=JSON.stringify(grid);
   if(gameAwarded&&curSnap===lastAwardedGrid)return;
