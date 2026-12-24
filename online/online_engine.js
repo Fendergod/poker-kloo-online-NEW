@@ -47,10 +47,10 @@
     else if(oldTurn>k)s.turn=oldTurn-1;
   }
   async function getR(){
-    const roomDB=DB;
+    const roomDB=DB,isTestRoom=testRoomMode;
     try{
       const r=await fetch(roomDB+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return null;
-      const d=await r.json();if(!d||!Array.isArray(d.grid)){const s=defSt();if(testRoomMode)s.dig=false;const actual=await putR(s,roomDB);return Object.assign(defSt(),actual||s);}
+      const d=await r.json();if(!d||!Array.isArray(d.grid)){const s=defSt();if(isTestRoom)s.dig=false;const actual=await putR(s,roomDB,isTestRoom);return Object.assign(defSt(),actual||s);}
       const s=Object.assign(defSt(),d);
       s.grid=Array.from({length:16},(_,r)=>Array.from({length:12},(_,c)=>d.grid?.[r]?.[c]!=null?String(d.grid[r][c]):""));
       s.players=Array.from({length:4},(_,i)=>d.players?.[i]?String(d.players[i]).slice(0,7):"ИГРОК-"+(i+1));
@@ -62,8 +62,8 @@
       return s;
     }catch(e){return null;}
   }
-  async function putR(s,roomDB=DB){
-    if(testRoomMode)s.dig=false;
+  async function putR(s,roomDB=DB,isTestRoom=testRoomMode){
+    if(isTestRoom)s.dig=false;
     lock=true;
     try{
       for(let n=0;n<5;n++){
@@ -148,7 +148,7 @@ function dieSVG(v,frz,foreign){
     raw.turnBaseGrid=raw.grid.map(row=>row.slice());raw.dig=false;raw.testFinished=false;
   }
   async function claimSeat(index,name){
-    const roomDB=DB;
+    const roomDB=DB,isTestRoom=testRoomMode;
     for(let attempt=0;attempt<5;attempt++){
       const rr=await fetch(roomDB+"?t="+Date.now(),{cache:"no-store",headers:{"X-Firebase-ETag":"true"}});
       if(!rr.ok)throw new Error("Firebase read failed");
@@ -158,8 +158,8 @@ function dieSVG(v,frz,foreign){
       const existing=raw.seats.findIndex(x=>x&&x.uid===UID);
       const target=existing>=0?existing:index;
       if(raw.seats[target]&&raw.seats[target].uid!==UID)return {ok:false,occupied:true};
-      if(testRoomMode&&existing<0){const first=!raw.seats.some(Boolean);seedTestSeat(raw,target);raw.testRound=(Number(raw.testRound)||0)+1;if(first)raw.turn=target;}
-      if(testRoomMode)raw.dig=false;
+      if(isTestRoom&&existing<0){const first=!raw.seats.some(Boolean);seedTestSeat(raw,target);raw.testRound=(Number(raw.testRound)||0)+1;if(first)raw.turn=target;}
+      if(isTestRoom)raw.dig=false;
       raw.players[target]=name||raw.players[target]||("ИГРОК-"+(target+1));
       raw.seats[target]={uid:UID,name:raw.players[target],away:false,ping:Date.now(),lastSeen:{".sv":"timestamp"},hb:1};
       const wr=await fetch(roomDB,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag||"null_etag"},body:JSON.stringify(raw)});
