@@ -1404,10 +1404,11 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
 }
 
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
-  const scorePlayer=Array.isArray(winnerIndexes)&&winnerIndexes.length?winnerIndexes[0]:pIdx;
-  const scoreCell=document.getElementById(`gt-${scorePlayer}`);
-  const visibleScore=scoreCell?Number(String(scoreCell.textContent||"").trim()):NaN;
-  if(Number.isFinite(visibleScore))score=visibleScore;
+  const scoreCell=document.getElementById(`gt-${pIdx}`);
+  const scoreText=scoreCell?String(scoreCell.textContent||"").trim():"";
+  const totalScore=scoreText===""?NaN:Number(scoreText);
+  if(!Number.isFinite(totalScore))return;
+  score=totalScore;
   if (window.klooTestModeActive || viewOnly || (isKlooPCBrowser() && splashVisible)) return;
   const curSnap = JSON.stringify(grid);
   if (gameAwarded && curSnap === lastAwardedGrid) return;
