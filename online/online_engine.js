@@ -840,7 +840,7 @@ if(typeof buildUI==="function"&&!buildUI._onlSync){const _ob=buildUI;buildUI=fun
   if(typeof oldSaveAuto==="function")window.saveAuto=function(){if(testRoomMode)return;return oldSaveAuto.apply(this,arguments);};
   const oldCheck=window.checkLeaderboard;
   if(typeof oldCheck==="function")window.checkLeaderboard=function(pIdx,score,winnerIndexes){
-    if(testRoomMode){if(window.__testRoomAwarded)return;window.__testRoomAwarded=true;if(typeof window.showKlooWinnerAward==="function")window.showKlooWinnerAward("winner",pIdx,score,0,winnerIndexes);return;}
+    if(testRoomMode){if(window.__testRoomAwarded)return;window.__testRoomAwarded=true;const leaders=Number(score)>200&&typeof getLeaders==="function"?getLeaders().slice().sort((a,b)=>Number(b.score)-Number(a.score)):[];const rank=Number(score)>200?leaders.filter(x=>Number(x.score)>=Number(score)).length+1:0;if(typeof window.showKlooWinnerAward==="function")window.showKlooWinnerAward(rank>0?"leader":"winner",pIdx,score,rank,winnerIndexes);return;}
     return oldCheck.apply(this,arguments);
   };
 })();
