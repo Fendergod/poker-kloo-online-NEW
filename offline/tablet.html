@@ -558,7 +558,7 @@ body.kloo-pc-browser .kloo-award-ok{display:block!important;margin:6px auto 0!im
 </style>
 
 <style id="offline-tictactoe-css">
-#settings-secret-trigger{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:9px;background:#D50000;color:#fff;font:bold 38px/1 Georgia,serif;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#settings-secret-trigger{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:6px;background:#D50000;color:#fff;font:bold 18px/1 Arial,sans-serif;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}
 #settings-secret-trigger.visible{display:flex}
 #modal-settings .m-hdr{gap:8px}
 #modal-settings .m-hdr .m-title{cursor:pointer;touch-action:manipulation}
@@ -600,7 +600,7 @@ body.kloo-pc-browser .kloo-award-ok{display:block!important;margin:6px auto 0!im
 </div>
 <div id="modal-settings" class="modal-bg">
   <div class="modal-box">
-    <div class="m-hdr"><button id="settings-secret-trigger" type="button" aria-label="Скрытая игра">?</button><div class="m-title">НАСТРОЙКИ</div><button class="m-close" onclick="closeModal('modal-settings')">✕</button></div>
+    <div class="m-hdr"><div class="m-title">НАСТРОЙКИ</div><button id="settings-secret-trigger" type="button" aria-label="Скрытая игра">?</button><button class="m-close" onclick="closeModal('modal-settings')">✕</button></div>
     <button class="m-btn" style="background:#6A1B9A" onclick="openSlots('load')">ЗАГРУЗИТЬ ИГРУ</button>
     <button id="app-mode-toggle" class="is-offline" type="button" onclick="switchAppMode(event)" aria-label="Переключить режим игры"><span class="mode-side active">ОФЛАЙН</span><span class="mode-switch"></span><span class="mode-side">ОНЛАЙН</span></button>
     <div class="t-row"><div id="lbl-light" class="t-lbl left">СВЕТЛАЯ ТЕМА</div><div id="sw-theme" class="t-sw" onclick="toggleThemeSetting()"><div class="t-knob"></div></div><div id="lbl-dark" class="t-lbl right">ТЁМНАЯ ТЕМА</div></div>
