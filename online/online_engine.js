@@ -4,6 +4,7 @@
   try{UID=localStorage.getItem("pk_uid")||"";MY_NAME=(localStorage.getItem("pk_myname")||"").slice(0,7);savedNick=(localStorage.getItem("pk_nick")||MY_NAME||"").slice(0,7);}catch(e){}
   if(!UID){UID="u_"+Math.random().toString(36).slice(2,10);try{localStorage.setItem("pk_uid",UID);}catch(e){}}
   let slot=-1,st=null,edCell=null,rolling=false,timers=Array(),hash="",lock=false,fieldVisible=true,pendingWrite=Promise.resolve(),freezeQueue=Promise.resolve(),freezeServerState=null,freezePending=0,lastSeenRollSeq=null,testMode=false,testFinished=false,testPlayerCount=0,testSnapshot=null;
+  window.klooTestModeActive=false;
   const defSt=()=>({grid:Array.from({length:16},()=>Array(12).fill("")),players:["ИГРОК-1","ИГРОК-2","ИГРОК-3","ИГРОК-4"],seats:[null,null,null,null],turn:0,dig:true,dice:[1,2,3,4,5],firstDice:null,frz:[false,false,false,false,false],rc:0,rEnd:0,spd:[1,1,1,1,1],diceOwner:null,ts:Date.now()});
   // All critical room transitions use Firebase ETag compare-and-swap.
   async function mutateRoom(mutator, attempts=8){
@@ -205,7 +206,7 @@ function dieSVG(v,frz,foreign){
     const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
     const sp=document.getElementById("splash"),rt=document.getElementById("root");
     testSnapshot={st:clone(st),slot,grid:clone(grid),players:clone(players),edCell:clone(edCell),turnBaseGrid:clone(window.turnBaseGrid),selR,selC,splashDisplay:sp?sp.style.display:"",rootDisplay:rt?rt.style.display:"",splashVisible:typeof splashVisible!=="undefined"?splashVisible:true,landKbdOpen:window.landKbdOpen,fieldVisible};
-    testMode=true;testFinished=false;testPlayerCount=n;rolling=false;passing=false;edCell=null;slot=0;selR=-1;selC=-1;window.landKbdOpen=false;fieldVisible=true;
+    testMode=true;window.klooTestModeActive=true;testFinished=false;testPlayerCount=n;rolling=false;passing=false;edCell=null;slot=0;selR=-1;selC=-1;window.landKbdOpen=false;fieldVisible=true;
     const seeded=Array.from({length:16},()=>Array(12).fill(""));
     for(let r=0;r<=12;r++)for(let c=0;c<n*3;c++)seeded[r][c]="0";
     // Seed 180 points in the Poker cell of the first game for every test player.
@@ -221,7 +222,7 @@ function dieSVG(v,frz,foreign){
   };
   window.exitKlooTest=function(){
     if(!testSnapshot)return;
-    const snap=testSnapshot;testSnapshot=null;testMode=false;testFinished=false;testPlayerCount=0;rolling=false;passing=false;
+    const snap=testSnapshot;testSnapshot=null;testMode=false;window.klooTestModeActive=false;testFinished=false;testPlayerCount=0;rolling=false;passing=false;
     slot=snap.slot;st=snap.st;grid=snap.grid||Array.from({length:16},()=>Array(12).fill(""));players=snap.players||["ИГРОК-1","ИГРОК-2","ИГРОК-3","ИГРОК-4"];edCell=snap.edCell||null;selR=snap.selR;selC=snap.selC;fieldVisible=snap.fieldVisible!==false;window.landKbdOpen=snap.landKbdOpen;
     if(snap.turnBaseGrid)window.turnBaseGrid=snap.turnBaseGrid;else try{delete window.turnBaseGrid;}catch(e){}
     const sp=document.getElementById("splash"),rt=document.getElementById("root");if(sp)sp.style.display=snap.splashDisplay;if(rt)rt.style.display=snap.rootDisplay;if(typeof splashVisible!=="undefined")splashVisible=snap.splashVisible;
