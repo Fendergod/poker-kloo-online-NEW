@@ -612,7 +612,7 @@ body.kloo-pc-browser .kloo-award-ok{display:block!important;margin:6px auto 0!im
 <div id="modal-pc-award" class="modal-bg kloo-award-modal">
   <div class="kloo-award-shell">
     <div class="kloo-award-art" id="kloo-award-art">
-      <img id="kloo-award-image" src="../online/winner-red.jpg" alt="">
+      <img id="kloo-award-image" src="winner-red.jpg" alt="">
       <div class="kloo-award-copy kloo-award-head" id="kloo-award-head"></div>
       <div class="kloo-award-copy kloo-award-line1" id="kloo-award-line1"></div>
       <div class="kloo-award-copy kloo-award-line2" id="kloo-award-line2"></div>
@@ -1266,7 +1266,7 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
   const l2=document.getElementById("kloo-award-line2"),l3=document.getElementById("kloo-award-line3");
   const leader=kind==="leader";
   art.classList.toggle("is-leader",leader);
-  img.src=leader?"../online/winner-blue.jpg":"../online/winner-red.jpg";
+  img.src=leader?"winner-blue.jpg":"winner-red.jpg";
   head.textContent="ПОЗДРАВЛЯЮ!";
   l1.textContent=winnerLine;
   l2.textContent=leader?"ВАША ПАРТИЯ В СПИСКЕ ЛИДЕРОВ":("С "+Number(score)+" ОЧКАМИ!");
