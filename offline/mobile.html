@@ -881,7 +881,7 @@ function inputChar(ch) {
 
   const isStrM = (selR === 11);
   const isStrB = (selR === 12);
-  const isPoker = (selR === 13) || ((VALID_VALUES[selR] || []).includes(200));
+  const isPoker = (selR === 13);
   const pokerList = [0, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200];
   const pokerWowList = [50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200];
   const pokerAutoList = ["5", "6", "7", "8", "9", "10", "12", "14", "16", "18", "20"];
@@ -1176,7 +1176,7 @@ function sanitizeCell(r, c) {
   const vs = grid[r][c].trim();
   if (vs === "") return;
   const v = parseInt(vs, 10);
-  const isPokerRow = (r === 13) || ((VALID_VALUES[r] || []).includes(200));
+  const isPokerRow = (r === 13);
   const allowed = isPokerRow ? [0, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200] : (VALID_VALUES[r] || []);
   if (vs === "-" || isNaN(v) || !allowed.includes(v)) grid[r][c] = "";
 }
