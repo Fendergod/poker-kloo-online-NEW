@@ -1274,6 +1274,7 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
   l3.style.display=leader?"block":"none";
   requestAnimationFrame(()=>[head,l1,l2,l3].forEach(el=>{
     if(!el.textContent)return;
+    el.style.fontSize="";
     const max=parseFloat(getComputedStyle(el).fontSize),min=9;
     let size=max;el.style.fontSize=size+"px";
     while(el.scrollWidth>el.clientWidth&&size>min){size-=1;el.style.fontSize=size+"px";}
