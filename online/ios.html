@@ -1396,7 +1396,7 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
 }
 
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
-  if (viewOnly || splashVisible) return;
+  if (viewOnly) return;
   const curSnap = JSON.stringify(grid);
   if (gameAwarded && curSnap === lastAwardedGrid) return;
   gameAwarded = true;
