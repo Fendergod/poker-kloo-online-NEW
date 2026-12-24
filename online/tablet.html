@@ -556,6 +556,13 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 </style>
 <style id="kloo-winner-award-style">
 .kloo-award-modal{align-items:center!important;justify-content:center!important;padding:12px!important;z-index:10050!important;background:rgba(0,0,0,.88)!important;box-sizing:border-box!important}
+/* Test-only: restore the original gold congratulation notice, without artwork. */
+.kloo-test-congrats-modal{z-index:10060!important}
+.kloo-test-congrats-box{max-width:480px!important;width:min(92vw,480px)!important;text-align:center!important}
+.kloo-test-congrats-title{font-size:22px!important}
+.kloo-test-congrats-rule{height:2px;background:#FFEA00;width:100%}
+.kloo-test-congrats-text{font-size:18px;font-weight:bold;line-height:1.4;color:#FFF;overflow-wrap:anywhere}
+
 .kloo-award-shell{width:min(94vw,760px,calc(78vh * 2.459))!important;padding:7px!important;border:5px ridge #f4cf67!important;border-radius:20px!important;background:linear-gradient(145deg,#fff1ad,#9a6517 22%,#ffe58a 48%,#80500d 75%,#ffe8a0)!important;box-shadow:0 0 0 2px #4c2c06,0 0 28px rgba(255,194,50,.65),inset 0 0 9px #fff3bd!important;box-sizing:border-box!important}
 .kloo-award-art{position:relative;width:100%;aspect-ratio:300/122;overflow:hidden;border-radius:10px;background:#080b13}
 .kloo-award-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
@@ -644,6 +651,14 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
       <div class="kloo-award-copy kloo-award-line3" id="kloo-award-line3"></div>
     </div>
     <button class="m-btn kloo-award-ok" onclick="closeCongrats()">ОК</button>
+  </div>
+</div>
+<div id="modal-kloo-test-congrats" class="modal-bg kloo-test-congrats-modal">
+  <div class="modal-box kloo-test-congrats-box">
+    <div class="m-title kloo-test-congrats-title">ПОЗДРАВЛЯЮ!</div>
+    <div class="kloo-test-congrats-rule"></div>
+    <div id="kloo-test-congrats-text" class="kloo-test-congrats-text"></div>
+    <button class="m-btn" style="background:#008040;align-self:center;padding:10px 42px" onclick="closeModal('modal-kloo-test-congrats')">ОК</button>
   </div>
 </div>
 <script>
@@ -1271,6 +1286,16 @@ saveAuto = function() {
   }
   _origSaveAuto();
 };
+
+function showKlooTestWinnerNotice(kind,pIdx,score,rank){
+  const name=String(players[pIdx]||"ИГРОК").trim()||"ИГРОК";
+  const safeName=name.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const text=document.getElementById("kloo-test-congrats-text");
+  text.innerHTML=kind==="leader"
+    ? "ВАША ПАРТИЯ ПОПАЛА<br>В СПИСОК ЛИДЕРОВ<br>НА "+Number(rank)+" МЕСТО"
+    : "ПОБЕДИЛ "+safeName+"!<br>С "+Number(score)+" ОЧКАМИ!";
+  openModal("modal-kloo-test-congrats");
+}
 
 function showKlooWinnerAward(kind,pIdx,score,rank){
   const name=String(players[pIdx]||"ИГРОК").trim()||"ИГРОК";
@@ -1927,7 +1952,7 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
     if(winner>=0){
       const leaders=best>200?getLeaders().slice().sort((a,b)=>Number(b.score)-Number(a.score)):[];
       const rank=best>200?leaders.filter(x=>Number(x.score)>=best).length+1:0;
-      showKlooWinnerAward(rank>0?"leader":"winner",winner,best,rank);
+      showKlooTestWinnerNotice(rank>0?"leader":"winner",winner,best,rank);
     }
   };
   window.onKlooTestExit=function(){
