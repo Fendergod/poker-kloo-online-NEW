@@ -186,6 +186,7 @@ function dieSVG(v,frz,foreign){
   }
   async function openLobby(mode){
     testRoomMode=mode==="test";DB=testRoomMode?TEST_DB:NORMAL_DB;useRoomIdentity(testRoomMode);
+    const lobbyIsTest=testRoomMode,lobbyDB=DB;
     let m=document.getElementById("modal-onl-lobby");
     if(!m){
       m=document.createElement("div");m.id="modal-onl-lobby";m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;";
@@ -220,11 +221,11 @@ function dieSVG(v,frz,foreign){
         }
       }
     };
-    let s0=await getR();if(!s0){list.innerHTML="Ошибка Firebase";return;}
-    if(hasExpiredSeat(s0)){await cleanupExpiredSeats();s0=await getR()||s0;}
+    let s0=await getR();if(m.style.display==="none"||testRoomMode!==lobbyIsTest||DB!==lobbyDB)return;if(!s0){list.innerHTML="Ошибка Firebase";return;}
+    if(hasExpiredSeat(s0)){await cleanupExpiredSeats();if(m.style.display==="none"||testRoomMode!==lobbyIsTest||DB!==lobbyDB)return;s0=await getR()||s0;}
     renderRows(s0);
     if(lobbyTimer)clearInterval(lobbyTimer);
-    lobbyTimer=setInterval(async()=>{if(m.style.display==="none"){clearInterval(lobbyTimer);lobbyTimer=null;return;}let sn=await getR();if(sn&&hasExpiredSeat(sn)){await cleanupExpiredSeats();sn=await getR()||sn;}if(sn)renderRows(sn);},1500);
+    lobbyTimer=setInterval(async()=>{if(m.style.display==="none"||testRoomMode!==lobbyIsTest||DB!==lobbyDB){clearInterval(lobbyTimer);lobbyTimer=null;return;}let sn=await getR();if(m.style.display==="none"||testRoomMode!==lobbyIsTest||DB!==lobbyDB)return;if(sn&&hasExpiredSeat(sn)){await cleanupExpiredSeats();if(m.style.display==="none"||testRoomMode!==lobbyIsTest||DB!==lobbyDB)return;sn=await getR()||sn;}if(m.style.display!=="none"&&testRoomMode===lobbyIsTest&&DB===lobbyDB&&sn)renderRows(sn);},1500);
   }
   window.openLobby=openLobby;
   window.openTestLobby=function(){if(slot!==-1){showGameNotice("Сначала покиньте текущий стол.");return;}if(typeof closeModal==="function")closeModal("modal-settings");return openLobby("test");};
