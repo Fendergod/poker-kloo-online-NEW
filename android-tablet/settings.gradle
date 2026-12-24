@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "PokerKLOOTablet"
+rootProject.name = "PokerOnlineTablet"
 include(":app")

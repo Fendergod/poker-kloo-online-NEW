@@ -12,11 +12,13 @@ WWW.mkdir(parents=True)
 for folder in ("offline", "online"):
     shutil.copytree(ROOT / folder, WWW / folder)
 
+# The web build may register a service worker. Do not register it inside the
+# Android WebView: the APK serves bundled assets from WebViewAssetLoader.
 offline_page = WWW / "offline" / "tablet.html"
 html = offline_page.read_text(encoding="utf-8")
 html = html.replace(
-    "if(!window.PokerKlooDesktop?.isDesktop && 'serviceWorker' in navigator)",
-    "if(!window.PokerKlooDesktop?.isDesktop && !(window.Android && Android.isAndroidApp()) && 'serviceWorker' in navigator)"
+    "if('serviceWorker' in navigator)",
+    "if(!(window.Android && Android.isAndroidApp()) && 'serviceWorker' in navigator)"
 )
 offline_page.write_text(html, encoding="utf-8")
 
