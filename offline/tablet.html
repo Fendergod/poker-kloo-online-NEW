@@ -1254,7 +1254,7 @@ saveAuto = function() {
   _origSaveAuto();
 };
 
-function isKlooPCBrowser(){return !/(Android|iPhone|iPod|iPad)/i.test(navigator.userAgent||"");}
+function isKlooPCBrowser(){const ua=navigator.userAgent||"";const isIPad=/iPad/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);return !/(Android|iPhone|iPod)/i.test(ua)&&!isIPad;}
 if(isKlooPCBrowser())document.body.classList.add("kloo-pc-browser");
 function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
   if(!isKlooPCBrowser())return false;
