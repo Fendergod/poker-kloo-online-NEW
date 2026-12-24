@@ -440,11 +440,12 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
       if(st){
         const congratsRestart=window.__klooCongratsRestart===true;
         if(slot<0||slot>3){alert("Сброс таблицы доступен только игрокам за столом!");return false;}
+        if(slot!==0&&!congratsRestart){alert("Сброс таблицы доступен только Игроку 1!");return false;}
         _rst.apply(this,arguments);edCell=null;rolling=false;timers.forEach(clearInterval);timers=Array();lock=true;dock();
         if(congratsRestart)window.turnBaseGrid=grid.map(rw=>[...rw]);
         let resetOk=false;
         pendingWrite=mutateRoom(raw=>{
-          if(raw.seats?.[slot]?.uid!==UID)return false;
+          if(congratsRestart ? raw.seats?.[slot]?.uid!==UID : raw.seats?.[0]?.uid!==UID)return false;
           raw.grid=grid.map(rw=>[...rw]);raw.turnBaseGrid=grid.map(rw=>[...rw]);
           raw.turn=0;raw.rc=0;raw.firstDice=null;raw.rEnd=0;raw.frz=[false,false,false,false,false];
           raw.diceOwner=null;raw.edCell=null;
