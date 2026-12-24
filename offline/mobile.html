@@ -718,6 +718,20 @@ function onSplashClick(e) {
   if (e.target.closest(".sp-btn") || e.target.id === "sp-yt") return;
   closeSplash();
 }
+function closeSplash() {
+  splashVisible = false;
+  stopMusic();
+  document.getElementById("splash").style.display = "none";
+  if (window.Android && Android.setOrient) Android.setOrient(getCfg().orient);
+  setTimeout(fitStage, 150);
+}
+function showSplash() {
+  splashVisible = true;
+  applySplashLayout(getCfg().orient);
+  updateSplashUI();
+  document.getElementById("splash").style.display = "flex";
+  playFadeMusic("intro.mp3");
+}
 
 
 function dieSvg(v) {
