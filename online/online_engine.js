@@ -42,7 +42,7 @@
     if(s.edCell&&Number.isInteger(s.edCell.c)){if(Math.floor(s.edCell.c/3)===k)s.edCell=null;else if(Math.floor(s.edCell.c/3)>k)s.edCell.c-=3;}
     for(let i=0;i<4;i++)if(!s.seats[i])s.players[i]="ИГРОК-"+(i+1);
     if(isTestRoom){s.testRound=(Number(s.testRound)||0)+1;s.testFinished=Boolean(s.seats.some(Boolean)&&s.seats.every((seat,i)=>!seat||cntF(s.grid,i)>=48));}
-    if(!s.seats.some(Boolean)){Object.assign(s,defSt());if(isTestRoom){s.dig=false;s.testFinished=false;}}
+    if(!s.seats.some(Boolean)){Object.assign(s,defSt());if(isTestRoom){s.dig=false;s.testFinished=false;s.edCell=null;s.turnBaseGrid=s.grid.map(row=>row.slice());}}
     else if(oldTurn===k){s.turn=nxtT(s,(k+3)%4);s.rc=0;s.firstDice=null;s.frz=[false,false,false,false,false];s.rEnd=0;s.edCell=null;s.turnBaseGrid=s.grid.map(r=>r.slice());}
     else if(oldTurn>k)s.turn=oldTurn-1;
   }
@@ -146,7 +146,7 @@ function dieSVG(v,frz,foreign){
     for(let r=0;r<16;r++)for(let k=0;k<3;k++)raw.grid[r][index*3+k]="";
     for(let r=0;r<=12;r++)for(let k=0;k<3;k++)raw.grid[r][index*3+k]="0";
     raw.grid[13][index*3]="200";raw.grid[13][index*3+1]="100";raw.grid[13][index*3+2]="0";
-    raw.turnBaseGrid=raw.grid.map(row=>row.slice());raw.dig=false;raw.testFinished=false;
+    raw.turnBaseGrid=raw.grid.map(row=>row.slice());raw.dig=false;raw.testFinished=false;raw.edCell=null;raw.rc=0;raw.firstDice=null;raw.frz=[false,false,false,false,false];raw.rEnd=0;raw.diceOwner=null;
   }
   async function claimSeat(index,name){
     const roomDB=DB,isTestRoom=testRoomMode;
