@@ -30,7 +30,7 @@
     }
     throw new Error("Не удалось согласовать состояние комнаты. Повторите действие.");
   }
-  function removeSeatData(s,k){
+  function removeSeatData(s,k,isTestRoom=testRoomMode){
     const oldTurn=Number(s.turn)||0;
     s.seats=Array.isArray(s.seats)?s.seats:[null,null,null,null];
     s.players=Array.isArray(s.players)?s.players:["ИГРОК-1","ИГРОК-2","ИГРОК-3","ИГРОК-4"];
@@ -41,8 +41,8 @@
     if(Array.isArray(s.turnBaseGrid))for(let r=0;r<16;r++){const row=s.turnBaseGrid[r].slice();for(let c=k*3;c<9;c++)s.turnBaseGrid[r][c]=row[c+3]??"";for(let c=9;c<12;c++)s.turnBaseGrid[r][c]="";}
     if(s.edCell&&Number.isInteger(s.edCell.c)){if(Math.floor(s.edCell.c/3)===k)s.edCell=null;else if(Math.floor(s.edCell.c/3)>k)s.edCell.c-=3;}
     for(let i=0;i<4;i++)if(!s.seats[i])s.players[i]="ИГРОК-"+(i+1);
-    if(testRoomMode){s.testRound=(Number(s.testRound)||0)+1;s.testFinished=Boolean(s.seats.some(Boolean)&&s.seats.every((seat,i)=>!seat||cntF(s.grid,i)>=48));}
-    if(!s.seats.some(Boolean)){Object.assign(s,defSt());if(testRoomMode){s.dig=false;s.testFinished=false;}}
+    if(isTestRoom){s.testRound=(Number(s.testRound)||0)+1;s.testFinished=Boolean(s.seats.some(Boolean)&&s.seats.every((seat,i)=>!seat||cntF(s.grid,i)>=48));}
+    if(!s.seats.some(Boolean)){Object.assign(s,defSt());if(isTestRoom){s.dig=false;s.testFinished=false;}}
     else if(oldTurn===k){s.turn=nxtT(s,(k+3)%4);s.rc=0;s.firstDice=null;s.frz=[false,false,false,false,false];s.rEnd=0;s.edCell=null;s.turnBaseGrid=s.grid.map(r=>r.slice());}
     else if(oldTurn>k)s.turn=oldTurn-1;
   }
@@ -179,8 +179,8 @@ function dieSVG(v,frz,foreign){
   }
   let edSeat=-1,edSeatVal="",lobbyTimer=null,adminDelMode=false;
   async function kickSeatForce(idx){
-    const expected=st?.seats?.[idx]?.uid;if(!expected)return;
-    const tx=await mutateRoom(raw=>{if(raw.seats?.[idx]?.uid!==expected)return false;removeSeatData(raw,idx);});
+    const expected=st?.seats?.[idx]?.uid,isTestRoom=testRoomMode;if(!expected)return;
+    const tx=await mutateRoom(raw=>{if(raw.seats?.[idx]?.uid!==expected)return false;removeSeatData(raw,idx,isTestRoom);});
     if(!tx.ok)return;
     if(slot>=0&&slot<=3){const old=slot,ni=(tx.state.seats||[]).findIndex(x=>x&&x.uid===UID);if(ni>=0){if(ni<old)shiftLocalColumnsLeft(old-ni);slot=ni;}else{slot=-1;edCell=null;}}
   }
@@ -789,12 +789,12 @@ if(typeof buildUI==="function"&&!buildUI._onlSync){const _ob=buildUI;buildUI=fun
   }
   function hasExpiredSeat(s){return Boolean(s&&Array.isArray(s.seats)&&s.seats.some(x=>x&&x.uid&&Date.now()-Number(x.lastSeen||x.ping||0)>=300000));}
   async function cleanupExpiredSeats(){
-    const now=Date.now();
+    const now=Date.now(),isTestRoom=testRoomMode;
     try{const tx=await mutateRoom(raw=>{
       if(!Array.isArray(raw.seats))return false;
       const expired=[];for(let i=3;i>=0;i--){const seat=raw.seats[i];if(seat&&seat.uid&&now-Number(seat.lastSeen||seat.ping||0)>=300000)expired.push(i);}
       if(!expired.length)return false;
-      for(const idx of expired)removeSeatData(raw,idx);
+      for(const idx of expired)removeSeatData(raw,idx,isTestRoom);
     });
       if(tx.ok&&slot>=0&&slot<=3){const old=slot,ni=(tx.state.seats||[]).findIndex(x=>x&&x.uid===UID);if(ni>=0){if(ni<old)shiftLocalColumnsLeft(old-ni);slot=ni;}else if(slot>=0){forceLocalKick();}}
     }catch(e){}
