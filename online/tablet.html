@@ -1429,7 +1429,7 @@ checkLeaderboard = function(pIdx, score, winnerIndexes) {
   try { const f=new Audio("fanfare.mp3");f.volume=0.8;f.play().catch(()=>{}); } catch(e) {}
 };
 async function closeCongrats() {
-  if(!isKlooPCBrowser()){closeModal("modal-congrats");return;}
+  if(!isKlooPCBrowser()){closeModal("modal-congrats");if(finishTimer)clearTimeout(finishTimer);gameAwarded=false;lastAwardedGrid="";resetGame();portRound=0;const rb=document.getElementById("port-rnd-btn");if(rb)rb.src="icons/port_round1.png";const rl=document.getElementById("port-rnd-lbl");if(rl)rl.textContent="ИТОГИ РАУНДА №1";if(typeof refreshAll==="function")refreshAll();return;}
   closeModal("modal-pc-winner-notice");
   gameAwarded=false;lastAwardedGrid="";
   if(finishTimer)clearTimeout(finishTimer);
