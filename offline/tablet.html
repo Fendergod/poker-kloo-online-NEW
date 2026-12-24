@@ -1096,7 +1096,7 @@ function refreshAll() {
   let actP=[], allFin=true, gT=[0,0,0,0];
   for (let p=0;p<4;p++) {
     const cols=[p*3,p*3+1,p*3+2], pAct=cols.some(c=>cA[c]); gT[p]=cols.reduce((a,c)=>a+rT[c],0); document.getElementById(`gt-${p}`).textContent=pAct?gT[p]:"";
-    if (pAct) { actP.push(p); for (let r=0;r<16;r++) { if (r===6) continue; for (const c of cols) { const vs=grid[r][c].trim(); if (vs===""||vs==="-"||!VALID_VALUES[r].includes(parseInt(vs,10))) allFin=false; } } }
+    if (pAct) { actP.push(p); for (let r=0;r<16;r++) { for (const c of cols) { const vs=grid[r][c].trim(); if (vs===""||vs==="-"||!VALID_VALUES[r].includes(parseInt(vs,10))) allFin=false; } } }
   }
   const bGt = actP.length?Math.max(...actP.map(p=>gT[p])):0;
   for (let p=0;p<4;p++) document.getElementById(`pname-${p}`)?.classList.toggle("leader", actP.includes(p)&&gT[p]===bGt&&bGt>0);
