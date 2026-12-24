@@ -12,8 +12,9 @@
   const defSt=()=>({grid:Array.from({length:16},()=>Array(12).fill("")),players:["ИГРОК-1","ИГРОК-2","ИГРОК-3","ИГРОК-4"],seats:[null,null,null,null],turn:0,dig:true,dice:[1,2,3,4,5],firstDice:null,frz:[false,false,false,false,false],rc:0,rEnd:0,spd:[1,1,1,1,1],diceOwner:null,ts:Date.now()});
   // All critical room transitions use Firebase ETag compare-and-swap.
   async function mutateRoom(mutator, attempts=8){
+    const roomDB=DB;
     for(let n=0;n<attempts;n++){
-      const rr=await fetch(DB+"?t="+Date.now(),{cache:"no-store",headers:{"X-Firebase-ETag":"true"}});
+      const rr=await fetch(roomDB+"?t="+Date.now(),{cache:"no-store",headers:{"X-Firebase-ETag":"true"}});
       if(!rr.ok)throw new Error("Firebase read failed");
       const etag=rr.headers.get("ETag"),raw=await rr.json();
       if(!raw||!Array.isArray(raw.grid))throw new Error("Комната ещё не создана");
@@ -21,7 +22,7 @@
       const result=mutator(next);
       if(result===false)return {ok:false,state:raw};
       next.ts=Date.now();
-      const wr=await fetch(DB,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag||"null_etag"},body:JSON.stringify(next)});
+      const wr=await fetch(roomDB,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag||"null_etag"},body:JSON.stringify(next)});
       if(wr.status===412)continue;
       if(!wr.ok)throw new Error("Firebase write failed");
       st=Object.assign(defSt(),next);
@@ -46,9 +47,10 @@
     else if(oldTurn>k)s.turn=oldTurn-1;
   }
   async function getR(){
+    const roomDB=DB;
     try{
-      const r=await fetch(DB+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return null;
-      const d=await r.json();if(!d||!Array.isArray(d.grid)){const s=defSt();if(testRoomMode)s.dig=false;const actual=await putR(s);return Object.assign(defSt(),actual||s);}
+      const r=await fetch(roomDB+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return null;
+      const d=await r.json();if(!d||!Array.isArray(d.grid)){const s=defSt();if(testRoomMode)s.dig=false;const actual=await putR(s,roomDB);return Object.assign(defSt(),actual||s);}
       const s=Object.assign(defSt(),d);
       s.grid=Array.from({length:16},(_,r)=>Array.from({length:12},(_,c)=>d.grid?.[r]?.[c]!=null?String(d.grid[r][c]):""));
       s.players=Array.from({length:4},(_,i)=>d.players?.[i]?String(d.players[i]).slice(0,7):"ИГРОК-"+(i+1));
@@ -60,17 +62,17 @@
       return s;
     }catch(e){return null;}
   }
-  async function putR(s){
+  async function putR(s,roomDB=DB){
     if(testRoomMode)s.dig=false;
     lock=true;
     try{
       for(let n=0;n<5;n++){
-        const rr=await fetch(DB+"?t="+Date.now(),{cache:"no-store",headers:{"X-Firebase-ETag":"true"}});
+        const rr=await fetch(roomDB+"?t="+Date.now(),{cache:"no-store",headers:{"X-Firebase-ETag":"true"}});
         if(!rr.ok)throw new Error("Firebase read failed");
         const etag=rr.headers.get("ETag"),current=await rr.json();
         if(current&&Array.isArray(current.grid))return current;
         s.ts=Date.now();
-        const wr=await fetch(DB,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag||"null_etag"},body:JSON.stringify(s)});
+        const wr=await fetch(roomDB,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag||"null_etag"},body:JSON.stringify(s)});
         if(wr.status===412)continue;
         if(!wr.ok)throw new Error("Firebase initialization failed");
         st=s;return s;
@@ -146,8 +148,9 @@ function dieSVG(v,frz,foreign){
     raw.turnBaseGrid=raw.grid.map(row=>row.slice());raw.dig=false;raw.testFinished=false;
   }
   async function claimSeat(index,name){
+    const roomDB=DB;
     for(let attempt=0;attempt<5;attempt++){
-      const rr=await fetch(DB+"?t="+Date.now(),{cache:"no-store",headers:{"X-Firebase-ETag":"true"}});
+      const rr=await fetch(roomDB+"?t="+Date.now(),{cache:"no-store",headers:{"X-Firebase-ETag":"true"}});
       if(!rr.ok)throw new Error("Firebase read failed");
       const etag=rr.headers.get("ETag"),raw=await rr.json();
       raw.seats=Array.isArray(raw.seats)?raw.seats:[null,null,null,null];
@@ -159,7 +162,7 @@ function dieSVG(v,frz,foreign){
       if(testRoomMode)raw.dig=false;
       raw.players[target]=name||raw.players[target]||("ИГРОК-"+(target+1));
       raw.seats[target]={uid:UID,name:raw.players[target],away:false,ping:Date.now(),lastSeen:{".sv":"timestamp"},hb:1};
-      const wr=await fetch(DB,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag||"null_etag"},body:JSON.stringify(raw)});
+      const wr=await fetch(roomDB,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag||"null_etag"},body:JSON.stringify(raw)});
       if(wr.status===412)continue;
       if(!wr.ok)throw new Error("Firebase write failed");
       return {ok:true,state:raw,slot:target};
@@ -561,9 +564,10 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
       if(typeof selR!=="undefined"){selR=-1;selC=-1;}passing=false;syncUI(st,true);dock();return;
     }
     passing=true;try{await pendingWrite;}catch(e){}
+    const roomDB=DB;
     let committed=false,latest=null;
     for(let attempt=0;attempt<5&&!committed;attempt++){
-      let rr;try{rr=await fetch(DB+"?t="+Date.now(),{cache:"no-store",headers:{"X-Firebase-ETag":"true"}});}catch(err){passing=false;throw err;}
+      let rr;try{rr=await fetch(roomDB+"?t="+Date.now(),{cache:"no-store",headers:{"X-Firebase-ETag":"true"}});}catch(err){passing=false;throw err;}
       if(!rr.ok){passing=false;throw new Error("Firebase read failed");}
       const etag=rr.headers.get("ETag"),raw=await rr.json();
       if(!raw||raw.turn!==slot||!raw.seats||raw.seats[slot]?.uid!==UID||Number(raw.rc||0)<=0&&raw.dig||Number(raw.rEnd||0)>Date.now()){latest=raw;break;}
@@ -571,7 +575,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
       if(st.dig&&edCell){if(edCell.r<0||edCell.r>=16||edCell.c<slot*3||edCell.c>=slot*3+3){latest=raw;break;}const locVal=String(grid?.[edCell.r]?.[edCell.c]??"").trim();if(!locVal||!isAllowedVal(edCell.r,edCell.c,locVal,false)){latest=raw;break;}}
       const next=Object.assign(defSt(),raw);next.grid=Array.from({length:16},(_,r)=>Array.from({length:12},(_,c)=>raw.grid?.[r]?.[c]!=null?String(raw.grid[r][c]):""));
       if(edCell){next.grid[edCell.r][edCell.c]=String(grid[edCell.r][edCell.c]??"").trim();}next.turn=nxtT(next,slot);next.rc=0;next.firstDice=null;next.frz=Array(5).fill(false);next.rEnd=0;next.edCell=null;next.turnBaseGrid=next.grid.map(rw=>[...rw]);
-      let wr;try{wr=await fetch(DB,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag||"null_etag"},body:JSON.stringify(next)});}catch(err){passing=false;throw err;}
+      let wr;try{wr=await fetch(roomDB,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag||"null_etag"},body:JSON.stringify(next)});}catch(err){passing=false;throw err;}
       if(wr.status===412)continue;
       if(!wr.ok){passing=false;throw new Error("Firebase write failed");}
       latest=next;committed=true;
