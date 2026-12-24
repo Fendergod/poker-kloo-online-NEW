@@ -1223,7 +1223,15 @@ function closeCongrats() {
   closeModal("modal-congrats");
   if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
   if (viewOnly) return;
+  gameAwarded = false;
+  lastAwardedGrid = "";
   resetGame();
+  portRound = 0;
+  const rb = document.getElementById("port-rnd-btn");
+  if (rb) rb.src = "icons/port_round1.png";
+  const rl = document.getElementById("port-rnd-lbl");
+  if (rl) rl.textContent = "ИТОГИ РАУНДА №1";
+  if (typeof refreshAll === "function") refreshAll();
 }
 function openLeaders() {
   const box=document.getElementById("leader-list"); box.innerHTML=""; const items=getLeaders(), md=["🥇","🥈","🥉"];
