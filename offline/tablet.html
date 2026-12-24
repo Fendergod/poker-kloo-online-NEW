@@ -1335,7 +1335,7 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
 
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
   // score is mx from refreshAll: the already-calculated game total for the winner.
-  if(window.klooTestModeActive||viewOnly||(isKlooPCBrowser()&&splashVisible))return;
+  if(viewOnly||(isKlooPCBrowser()&&splashVisible))return;
   // Read the final score from the displayed totals row on every device.
   if (isKlooPCBrowser()) {
     const cell = document.getElementById(`gt-${pIdx}`);

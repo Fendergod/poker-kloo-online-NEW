@@ -556,15 +556,6 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 </style>
 <style id="kloo-winner-award-style">
 .kloo-award-modal{align-items:center!important;justify-content:center!important;padding:12px!important;z-index:10050!important;background:rgba(0,0,0,.88)!important;box-sizing:border-box!important}
-/* Test-only: restore the original gold congratulation notice, without artwork. */
-.kloo-test-congrats-modal{z-index:10060!important}
-.kloo-test-congrats-box{max-width:480px!important;width:min(92vw,480px)!important;text-align:center!important}
-.kloo-test-congrats-title{font-size:22px!important}
-.kloo-test-congrats-winners{font-size:18px;font-weight:bold;line-height:1.2;color:#F5D77F;overflow-wrap:anywhere;margin-top:-8px}
-.kloo-test-congrats-winners:empty{display:none}
-.kloo-test-congrats-rule{height:2px;background:#FFEA00;width:100%}
-.kloo-test-congrats-text{font-size:18px;font-weight:bold;line-height:1.4;color:#FFF;overflow-wrap:anywhere}
-
 .kloo-award-shell{width:min(92vw,460px,72vh)!important;padding:4px!important;border:3px ridge #f4cf67!important;border-radius:15px!important;background:#050505!important;box-shadow:0 0 22px rgba(255,194,50,.42)!important;box-sizing:border-box!important}
 .kloo-award-art{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:10px;background:#000}
 
@@ -695,15 +686,6 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
     <div class="kloo-pc-winner-rule"></div>
     <div id="pc-winner-text" class="kloo-pc-winner-text"></div>
     <button class="m-btn" style="background:#008040;align-self:center;padding:10px 42px" onclick="closeCongrats()">ОК</button>
-  </div>
-</div>
-<div id="modal-kloo-test-congrats" class="modal-bg kloo-test-congrats-modal">
-  <div class="modal-box kloo-test-congrats-box">
-    <div class="m-title kloo-test-congrats-title">ПОЗДРАВЛЯЮ!</div>
-    <div id="kloo-test-congrats-winners" class="kloo-test-congrats-winners"></div>
-    <div class="kloo-test-congrats-rule"></div>
-    <div id="kloo-test-congrats-text" class="kloo-test-congrats-text"></div>
-    <button class="m-btn" style="background:#008040;align-self:center;padding:10px 42px" onclick="closeKlooTestCongrats()">ОК</button>
   </div>
 </div>
 <script>
@@ -1344,31 +1326,6 @@ saveAuto = function() {
   _origSaveAuto();
 };
 
-function closeKlooTestCongrats(){
-  closeModal("modal-kloo-test-congrats");
-  const finished=document.getElementById("kloo-test-finished");
-  if(finished)finished.style.display="none";
-  if(typeof window.restartKlooTest==="function")window.restartKlooTest();
-}
-
-function showKlooTestWinnerNotice(kind,winnerIndexes,score,rank){
-  const names=winnerIndexes.map(i=>String(players[i]||("ИГРОК-"+(i+1))).trim()||("ИГРОК-"+(i+1)));
-  const winnerLine=(names.length>1?"ПОБЕДИЛИ ":"ПОБЕДИЛ ")+names.join(" И ")+"!";
-  const title=document.querySelector("#modal-kloo-test-congrats .kloo-test-congrats-title");
-  const winners=document.getElementById("kloo-test-congrats-winners");
-  const text=document.getElementById("kloo-test-congrats-text");
-  if(!title||!winners||!text) return;
-  title.textContent="ПОЗДРАВЛЯЮ!";
-  if(kind==="leader"){
-    winners.textContent=winnerLine;
-    text.innerHTML="С "+Number(score)+" ОЧКАМИ!<br><br>ВАША ПАРТИЯ ПОПАЛА<br>В СПИСОК ЛИДЕРОВ<br>НА "+Number(rank)+" МЕСТО";
-  }else{
-    winners.textContent="";
-    text.innerHTML=winnerLine+"<br>С "+Number(score)+" ОЧКАМИ!";
-  }
-  openModal("modal-kloo-test-congrats");
-}
-
 function isKlooPCBrowser(){const ua=navigator.userAgent||"";const isIPad=/iPad/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);return !/(Android|iPhone|iPod)/i.test(ua)&&!isIPad;}
 function showKlooDeviceWinnerNotice(kind,pIdx,score,rank,winnerIndexes){
   const indexes=Array.isArray(winnerIndexes)&&winnerIndexes.length?winnerIndexes:[(Number.isInteger(pIdx)?pIdx:0)];
@@ -1414,7 +1371,7 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
 
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
   // score is mx from refreshAll: the already-calculated game total for the winner.
-  if (window.klooTestModeActive || viewOnly || (isKlooPCBrowser() && splashVisible)) return;
+  if (viewOnly || (isKlooPCBrowser() && splashVisible)) return;
   // Read the final score from the displayed totals row on every device.
   if (isKlooPCBrowser()) {
     const cell = document.getElementById(`gt-${pIdx}`);
@@ -1974,135 +1931,6 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
 }
 </style>
 
-<style id="pc-online-test-mode-ui">
-#modal-settings .m-hdr { position:relative; }
-#settings-test-question {
-  position:absolute; right:44px; top:0; width:36px; height:36px;
-  display:none; align-items:center; justify-content:center;
-  padding:0; background:#D50000; color:#FFF; border:0; border-radius:6px;
-  font-family:Arial,sans-serif; font-size:23px; line-height:1; font-weight:900;
-  cursor:pointer; z-index:2;
-}
-#kloo-test-select, #kloo-test-finished {
-  position:fixed; inset:0; z-index:2147483000; display:none;
-  align-items:center; justify-content:center; padding:16px;
-  box-sizing:border-box; background:rgba(0,0,0,.82);
-}
-#kloo-test-finished { z-index:940; }
-.kloo-test-dialog {
-  width:min(90vw,360px); box-sizing:border-box; padding:22px 20px;
-  background:#202124; color:#FFF; border:3px solid #D50000; border-radius:14px;
-  box-shadow:0 10px 34px rgba(0,0,0,.65); text-align:center;
-  font-family:'BookmanLocal',Georgia,serif;
-}
-.kloo-test-title { color:#FFEA00; font-size:20px; font-weight:900; margin-bottom:18px; }
-.kloo-test-counts { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
-.kloo-test-counts button {
-  min-height:54px; border:2px solid #F5D77F; border-radius:9px;
-  background:#B71C1C; color:#FFF; font-size:23px; font-weight:900; cursor:pointer;
-}
-.kloo-test-cancel, .kloo-test-exit {
-  width:100%; min-height:46px; margin-top:14px; border:0; border-radius:8px;
-  background:#424242; color:#FFF; font-family:inherit; font-size:15px;
-  font-weight:900; cursor:pointer;
-}
-.kloo-test-exit { background:linear-gradient(180deg,#FFE082,#FF9800); color:#211400; }
-</style>
-<script id="pc-online-test-mode">
-(function(){
-  var isDesktop = !("ontouchstart" in window) && !(navigator.maxTouchPoints > 0) &&
-    (!window.matchMedia || window.matchMedia("(min-width:700px)").matches);
-  if(!isDesktop) return;
-
-  var settings = document.getElementById("modal-settings");
-  var header = settings && settings.querySelector(".m-hdr");
-  var title = header && header.querySelector(".m-title");
-  if(!settings || !header || !title) return;
-
-  var question = document.createElement("button");
-  question.id = "settings-test-question";
-  question.type = "button";
-  question.textContent = "?";
-  question.setAttribute("aria-label","Тестовый режим");
-  header.appendChild(question);
-
-  var selector = document.createElement("div");
-  selector.id = "kloo-test-select";
-  selector.innerHTML = '<div class="kloo-test-dialog"><div class="kloo-test-title">КОЛИЧЕСТВО ЧЕЛОВЕК</div><div class="kloo-test-counts"><button type="button" data-count="1">1</button><button type="button" data-count="2">2</button><button type="button" data-count="3">3</button><button type="button" data-count="4">4</button></div><button type="button" class="kloo-test-cancel">НАЗАД</button></div>';
-  document.body.appendChild(selector);
-
-  var finished = document.createElement("div");
-  finished.id = "kloo-test-finished";
-  finished.innerHTML = '<div class="kloo-test-dialog"><div class="kloo-test-title">ТЕСТ ЗАВЕРШЁН</div><button type="button" class="kloo-test-exit">ВЫХОД</button></div>';
-  document.body.appendChild(finished);
-
-  var lastTap = 0, questionVisible = false;
-  function showQuestion(show){ questionVisible = Boolean(show); question.style.display = questionVisible ? "flex" : "none"; }
-  function openSelector(){ selector.style.display = "flex"; }
-  question.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();openSelector();});
-  title.style.userSelect = "none";
-  title.addEventListener("pointerup",function(ev){
-    if(ev.pointerType==="mouse" && ev.button!==0) return;
-    var now=Date.now();
-    if(now-lastTap<420){
-      lastTap=0;
-      showQuestion(!questionVisible);
-    } else {
-      lastTap=now;
-    }
-  });
-  title.addEventListener("dblclick",function(ev){ev.preventDefault();});
-
-  var oldCloseModal = window.closeModal;
-  if(typeof oldCloseModal==="function"){
-    window.closeModal=function(id){
-      if(id==="modal-settings"){showQuestion(false);lastTap=0;}
-      return oldCloseModal.apply(this,arguments);
-    };
-  }
-
-  selector.querySelector(".kloo-test-cancel").addEventListener("click",function(){
-    selector.style.display="none";
-  });
-  selector.querySelectorAll("[data-count]").forEach(function(btn){
-    btn.addEventListener("click",function(){
-      var count=Number(btn.getAttribute("data-count"));
-      selector.style.display="none";
-      showQuestion(false);lastTap=0;
-      if(typeof window.closeModal==="function") window.closeModal("modal-settings");
-      if(typeof window.startKlooTest==="function") window.startKlooTest(count);
-      else alert("Не удалось запустить тестовый режим.");
-    });
-  });
-  finished.querySelector(".kloo-test-exit").addEventListener("click",function(){
-    if(typeof window.exitKlooTest==="function") window.exitKlooTest();
-  });
-
-  window.showKlooTestFinished=function(){
-    finished.style.display="flex";
-    // Тестовый результат: показываем ту же рамку, не записывая тест в настоящий список лидеров.
-    const scores=[0,1,2,3].map(i=>{
-      const el=document.getElementById("gt-"+i);
-      const n=el?Number(String(el.textContent||"").replace(/[^0-9-]/g,"")):0;
-      return Number.isFinite(n)?n:0;
-    });
-    const playerCount=Math.max(1,Math.min(4,players.filter(name=>/^ТЕСТ-\d+$/i.test(String(name||"").trim())).length||1));
-    const activeScores=scores.slice(0,playerCount);
-    const best=Math.max(...activeScores);
-    const winners=activeScores.map((value,index)=>value===best?index:-1).filter(index=>index>=0);
-    if(winners.length){
-      const leaders=best>200?getLeaders().slice().sort((a,b)=>Number(b.score)-Number(a.score)):[];
-      const rank=best>200?leaders.filter(x=>Number(x.score)>=best).length+1:0;
-      showKlooTestWinnerNotice(rank>0?"leader":"winner",winners,best,rank);
-    }
-  };
-  window.onKlooTestExit=function(){
-    finished.style.display="none";
-    selector.style.display="none";
-    showQuestion(false);lastTap=0;
-    if(typeof window.openModal==="function") window.openModal("modal-settings");
-  };
-})();
 </script>
 
 </body>
