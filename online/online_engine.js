@@ -223,7 +223,7 @@ function dieSVG(v,frz,foreign){
     lobbyTimer=setInterval(async()=>{if(m.style.display==="none"){clearInterval(lobbyTimer);lobbyTimer=null;return;}let sn=await getR();if(sn&&hasExpiredSeat(sn)){await cleanupExpiredSeats();sn=await getR()||sn;}if(sn)renderRows(sn);},1500);
   }
   window.openLobby=openLobby;
-  window.openTestLobby=function(){if(typeof closeModal==="function")closeModal("modal-settings");return openLobby("test");};
+  window.openTestLobby=function(){if(slot!==-1&&!testRoomMode){showGameNotice("Сначала покиньте обычный онлайн-стол.");return;}if(typeof closeModal==="function")closeModal("modal-settings");return openLobby("test");};
 
   function lockNames(){
     document.querySelectorAll(".p-name").forEach(el=>{el.readOnly=true;el.disabled=true;el.tabIndex=-1;el.style.pointerEvents="none";el.style.cursor="default";});
@@ -833,6 +833,8 @@ if(typeof buildUI==="function"&&!buildUI._onlSync){const _ob=buildUI;buildUI=fun
     const oldClose=window.closeModal;if(typeof oldClose==="function"&&!oldClose._testRoomWrapped){const wrapped=function(id){if(id==="modal-settings"){show(false);lastTap=0;}return oldClose.apply(this,arguments);};wrapped._testRoomWrapped=true;window.closeModal=wrapped;}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installTestRoomEntry);else installTestRoomEntry();
+  const oldSaveAuto=window.saveAuto;
+  if(typeof oldSaveAuto==="function")window.saveAuto=function(){if(testRoomMode)return;return oldSaveAuto.apply(this,arguments);};
   const oldCheck=window.checkLeaderboard;
   if(typeof oldCheck==="function")window.checkLeaderboard=function(pIdx,score,winnerIndexes){
     if(testRoomMode){if(window.__testRoomAwarded)return;window.__testRoomAwarded=true;if(typeof window.showKlooWinnerAward==="function")window.showKlooWinnerAward("winner",pIdx,score,0,winnerIndexes);return;}
