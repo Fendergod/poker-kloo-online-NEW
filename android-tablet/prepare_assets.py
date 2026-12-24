@@ -12,6 +12,11 @@ WWW.mkdir(parents=True)
 for folder in ("offline", "online"):
     shutil.copytree(ROOT / folder, WWW / folder)
 
+# Tic-tac-toe uses these shared root-level media files from offline/tablet.html
+# via ../super.png and ../pisa.mp3. Bundle them at the WebView www root.
+for filename in ("super.png", "pisa.mp3"):
+    shutil.copy2(ROOT / filename, WWW / filename)
+
 # The web build may register a service worker. Do not register it inside the
 # Android WebView: the APK serves bundled assets from WebViewAssetLoader.
 offline_page = WWW / "offline" / "tablet.html"
