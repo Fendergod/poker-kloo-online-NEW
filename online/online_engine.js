@@ -136,6 +136,7 @@ function dieSVG(v,frz,foreign){
     edCell=st.edCell||null;
     const wasTestRoom=testRoomMode;if(wasTestRoom){rotateRoomIdentity(true);}else{UID="u_"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("pknew_uid",UID);}catch(e){}}
     slot=-1;edCell=null;savedNick="";MY_NAME="";try{if(wasTestRoom){localStorage.removeItem("pknew_test_nick");localStorage.removeItem("pknew_test_myname");}else{localStorage.removeItem("pknew_nick");localStorage.removeItem("pknew_myname");}}catch(e){}
+    if(wasTestRoom){for(let r=0;r<16;r++)for(let c=0;c<12;c++)grid[r][c]="";window.turnBaseGrid=grid.map(row=>row.slice());edCell=null;}
     const d=document.getElementById("onl-dice-dock");if(d)d.style.display="none";
     if(typeof closeModal==="function")closeModal("modal-exit");if(typeof stopMusic==="function")stopMusic();if(typeof showSplash==="function")showSplash();
     if(!wasTestRoom&&typeof syncUI==="function")syncUI(st,true,true);
@@ -291,7 +292,7 @@ function dieSVG(v,frz,foreign){
     const r1=document.createElement("div");r1.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:12px;";r1.append(btns[0],btns[1]);
     const mid=document.createElement("button");mid.id="btn-leave-table";mid.className="m-btn";mid.textContent="ПОКИНУТЬ СТОЛ";
     mid.style.cssText="width:100%;background:linear-gradient(180deg,#FFD54F 0%,#FF8F00 100%);color:#1a1000;border:2px solid #FFF8E1;font-weight:900;letter-spacing:1px;box-shadow:0 0 14px rgba(255,179,0,0.55);";
-    mid.onclick=async()=>{if(testMode){showGameNotice("В тестовом режиме используйте кнопку ВЫХОД после завершения теста.");return;}if(typeof closeModal==="function")closeModal("modal-exit");if(typeof stopMusic==="function")stopMusic();if(slot>=0&&slot<=3){try{await mutateRoom(raw=>{const idx=(raw.seats||[]).findIndex(x=>x&&x.uid===UID);if(idx<0)return false;removeSeatData(raw,idx);});}catch(e){alert(e.message||"Не удалось покинуть стол");return;}}slot=-1;const wasTestRoom=testRoomMode;if(typeof showSplash==="function")showSplash();if(wasTestRoom){testRoomMode=false;DB=NORMAL_DB;useRoomIdentity(false);}};
+    mid.onclick=async()=>{if(testMode){showGameNotice("В тестовом режиме используйте кнопку ВЫХОД после завершения теста.");return;}if(typeof closeModal==="function")closeModal("modal-exit");if(typeof stopMusic==="function")stopMusic();if(slot>=0&&slot<=3){try{await mutateRoom(raw=>{const idx=(raw.seats||[]).findIndex(x=>x&&x.uid===UID);if(idx<0)return false;removeSeatData(raw,idx);});}catch(e){alert(e.message||"Не удалось покинуть стол");return;}}slot=-1;const wasTestRoom=testRoomMode;if(wasTestRoom){for(let r=0;r<16;r++)for(let c=0;c<12;c++)grid[r][c]="";window.turnBaseGrid=grid.map(row=>row.slice());edCell=null;}if(typeof showSplash==="function")showSplash();if(wasTestRoom){testRoomMode=false;DB=NORMAL_DB;useRoomIdentity(false);}};
     const r2=document.createElement("div");r2.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:12px;";r2.append(btns[2],btns[3]);
     gr.append(r1,mid,r2);
   }
