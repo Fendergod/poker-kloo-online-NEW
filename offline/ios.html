@@ -2713,12 +2713,15 @@ html:not(.ios-standalone) #splash-hint {
  const trigger=document.getElementById('settings-secret-trigger'),title=document.querySelector('#modal-settings .m-title'),settings=document.getElementById('modal-settings'),game=document.getElementById('modal-tictactoe');
  if(!trigger||!title||!settings||!game)return;
  let tapAt=0,shown=false,cells=Array(9).fill(''),human='X',computer='O',turn='X',finished=false;
+ let lastTouchAt=0;
+ function handleTitleTap(){const now=Date.now();if(now-tapAt<480){tapAt=0;setSecret(!shown);}else tapAt=now;}
  let ttVictoryAudio=null,ttVictorySoundPlayed=false,ttVictoryContext=null,ttVictoryGain=null,ttVictorySource=null;
  function ttStopVictoryMusic(){if(ttVictoryAudio){try{ttVictoryAudio.pause();ttVictoryAudio.currentTime=0;}catch(e){} }if(ttVictorySource){try{ttVictorySource.disconnect();}catch(e){}}ttVictoryAudio=null;ttVictorySource=null;}
  function ttPlayVictoryMusic(){if(ttVictorySoundPlayed)return;ttVictorySoundPlayed=true;if(typeof getCfg==='function'&&getCfg().muted)return;try{ttStopVictoryMusic();ttVictoryAudio=new Audio('../pisa.mp3');ttVictoryAudio.loop=false;ttVictoryAudio.currentTime=0;ttVictoryAudio.volume=0.8;const AC=window.AudioContext||window.webkitAudioContext;if(AC){ttVictoryContext=ttVictoryContext||new AC();if(!ttVictoryGain){ttVictoryGain=ttVictoryContext.createGain();ttVictoryGain.gain.value=1.995;ttVictoryGain.connect(ttVictoryContext.destination);}ttVictorySource=ttVictoryContext.createMediaElementSource(ttVictoryAudio);ttVictorySource.connect(ttVictoryGain);if(ttVictoryContext.state==='suspended')ttVictoryContext.resume();}ttVictoryAudio.play().catch(()=>{});}catch(e){try{if(ttVictoryAudio)ttVictoryAudio.volume=1;}catch(_){} }}
  function setSecret(on){shown=!!on;trigger.classList.toggle('visible',shown);trigger.setAttribute('aria-hidden',String(!shown));}
  function resetSecret(){tapAt=0;setSecret(false);}
- title.addEventListener('click',function(e){if(e.target.closest('button'))return;const now=Date.now();if(now-tapAt<480){tapAt=0;setSecret(!shown);}else tapAt=now;});
+ title.addEventListener('touchend',function(e){if(e.target.closest('button'))return;lastTouchAt=Date.now();e.preventDefault();handleTitleTap();},{passive:false});
+ title.addEventListener('click',function(e){if(e.target.closest('button'))return;if(Date.now()-lastTouchAt<700)return;handleTitleTap();});
  trigger.addEventListener('click',function(e){e.stopPropagation();if(typeof stopMusic==='function')stopMusic();ttStopVictoryMusic();ttVictorySoundPlayed=false;resetSecret();ttShowChoose();game.style.display='flex';game.setAttribute('aria-hidden','false');});
  const oldOpen=window.openSettings;window.openSettings=function(){resetSecret();return oldOpen.apply(this,arguments);};
  const oldClose=window.closeModal;window.closeModal=function(id){if(id==='modal-settings')resetSecret();return oldClose.apply(this,arguments);};
