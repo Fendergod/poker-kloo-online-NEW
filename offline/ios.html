@@ -1384,15 +1384,19 @@ function showKlooDeviceWinnerNotice(kind,pIdx,score,rank,winnerIndexes){
 }
 
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
-  // Use the exact maximum and winner indexes supplied by refreshAll,
-  // which are the same values written into the visible GAME_TOTAL cells.
-  if (!Number.isFinite(Number(score))) return;
-  score = Number(score);
-  if (!Array.isArray(winnerIndexes) || !winnerIndexes.length) {
-    winnerIndexes = [pIdx];
-  }
-  pIdx = winnerIndexes[0];
   if (viewOnly) return;
+  // Take the award score from the visible GAME_TOTAL cells, as in tablet.html,
+  // so the congratulations frame always uses the same total the player sees.
+  const totals = [];
+  for (let p = 0; p < 4; p++) {
+    const cell = document.getElementById(`gt-${p}`);
+    const raw = cell ? String(cell.textContent || "").trim() : "";
+    if (raw !== "" && Number.isFinite(Number(raw))) totals.push({p, score:Number(raw)});
+  }
+  if (!totals.length) return;
+  score = Math.max(...totals.map(x => x.score));
+  winnerIndexes = totals.filter(x => x.score === score).map(x => x.p);
+  pIdx = winnerIndexes[0];
   const curSnap = JSON.stringify(grid);
   if (gameAwarded && curSnap === lastAwardedGrid) return;
   gameAwarded = true;
