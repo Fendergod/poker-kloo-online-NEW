@@ -1262,6 +1262,10 @@ function closeCongrats() {
   closeModal("modal-congrats");
   if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
   if (viewOnly) return;
+  if (typeof window.restartKlooGameAfterCongrats === "function") {
+    window.restartKlooGameAfterCongrats().catch(err => alert(err.message || "Не удалось очистить партию."));
+    return;
+  }
   resetGame();
 }
 function openLeaders() {
