@@ -560,6 +560,8 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 .kloo-test-congrats-modal{z-index:10060!important}
 .kloo-test-congrats-box{max-width:480px!important;width:min(92vw,480px)!important;text-align:center!important}
 .kloo-test-congrats-title{font-size:22px!important}
+.kloo-test-congrats-winners{font-size:18px;font-weight:bold;line-height:1.2;color:#FFF;overflow-wrap:anywhere;margin-top:-8px}
+.kloo-test-congrats-winners:empty{display:none}
 .kloo-test-congrats-rule{height:2px;background:#FFEA00;width:100%}
 .kloo-test-congrats-text{font-size:18px;font-weight:bold;line-height:1.4;color:#FFF;overflow-wrap:anywhere}
 
@@ -656,6 +658,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 <div id="modal-kloo-test-congrats" class="modal-bg kloo-test-congrats-modal">
   <div class="modal-box kloo-test-congrats-box">
     <div class="m-title kloo-test-congrats-title">ПОЗДРАВЛЯЮ!</div>
+    <div id="kloo-test-congrats-winners" class="kloo-test-congrats-winners"></div>
     <div class="kloo-test-congrats-rule"></div>
     <div id="kloo-test-congrats-text" class="kloo-test-congrats-text"></div>
     <button class="m-btn" style="background:#008040;align-self:center;padding:10px 42px" onclick="closeModal('modal-kloo-test-congrats')">ОК</button>
@@ -1287,13 +1290,19 @@ saveAuto = function() {
   _origSaveAuto();
 };
 
-function showKlooTestWinnerNotice(kind,pIdx,score,rank){
-  const name=String(players[pIdx]||"ИГРОК").trim()||"ИГРОК";
-  const safeName=name.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function showKlooTestWinnerNotice(kind,winnerIndexes,score,rank){
+  const names=winnerIndexes.map(i=>String(players[i]||("ИГРОК-"+(i+1))).trim()||("ИГРОК-"+(i+1)));
+  const safeNames=names.map(name=>name.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])));
+  const winnerLine=(safeNames.length>1?"ПОБЕДИЛИ ":"ПОБЕДИЛ ")+safeNames.join(" И ")+"!";
+  const winners=document.getElementById("kloo-test-congrats-winners");
   const text=document.getElementById("kloo-test-congrats-text");
-  text.innerHTML=kind==="leader"
-    ? "ВАША ПАРТИЯ ПОПАЛА<br>В СПИСОК ЛИДЕРОВ<br>НА "+Number(rank)+" МЕСТО"
-    : "ПОБЕДИЛ "+safeName+"!<br>С "+Number(score)+" ОЧКАМИ!";
+  if(kind==="leader"){
+    winners.textContent=winnerLine;
+    text.innerHTML="ВАША ПАРТИЯ ПОПАЛА<br>В СПИСОК ЛИДЕРОВ<br>НА "+Number(rank)+" МЕСТО";
+  }else{
+    winners.textContent="";
+    text.innerHTML=winnerLine+"<br>С "+Number(score)+" ОЧКАМИ!";
+  }
   openModal("modal-kloo-test-congrats");
 }
 
@@ -1948,12 +1957,14 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
       const n=el?Number(String(el.textContent||"").replace(/[^0-9-]/g,"")):0;
       return Number.isFinite(n)?n:0;
     });
-    const best=Math.max(...scores);
-    const winner=scores.findIndex(v=>v===best);
-    if(winner>=0){
+    const playerCount=Math.max(1,Math.min(4,Number(testPlayerCount)||4));
+    const activeScores=scores.slice(0,playerCount);
+    const best=Math.max(...activeScores);
+    const winners=activeScores.map((value,index)=>value===best?index:-1).filter(index=>index>=0);
+    if(winners.length){
       const leaders=best>200?getLeaders().slice().sort((a,b)=>Number(b.score)-Number(a.score)):[];
       const rank=best>200?leaders.filter(x=>Number(x.score)>=best).length+1:0;
-      showKlooTestWinnerNotice(rank>0?"leader":"winner",winner,best,rank);
+      showKlooTestWinnerNotice(rank>0?"leader":"winner",winners,best,rank);
     }
   };
   window.onKlooTestExit=function(){
