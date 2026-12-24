@@ -571,6 +571,14 @@ body.kloo-pc-browser .kloo-award-ok{display:block!important;margin:6px auto 0!im
 .tt-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;width:100%}
 .tt-btn{min-width:145px;min-height:50px;padding:10px 22px;border:2px solid #fff0a8;border-radius:10px;background:linear-gradient(180deg,#fff0a0 0%,#e7ad32 24%,#a9680c 58%,#633900 100%);color:#1a1000;font:bold 17px Georgia,serif;box-shadow:0 4px 0 #4b2b00,0 0 18px rgba(255,191,48,.4),inset 0 1px 3px #fff7cb;cursor:pointer}
 .tt-btn.exit{background:linear-gradient(180deg,#666 0%,#292929 100%);color:#fff;border-color:#e4ca80;box-shadow:0 4px 0 #17120a,0 0 12px rgba(255,205,90,.18)}
+/* Выбор X/O: крупные золотые символы в отдельных светящихся рамках */
+.tt-choose-screen{width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,30px)}
+.tt-choice-row{display:flex;justify-content:center;align-items:center;gap:clamp(18px,4vw,42px);width:100%}
+.tt-choice{width:clamp(118px,22vw,210px);height:clamp(118px,22vw,210px);padding:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#fff1a8 0%,#d99a20 20%,#704006 52%,#e8b844 78%,#fff0a0 100%);border:3px solid #fff0a8;border-radius:18px;box-shadow:0 0 8px #fff0a0,0 0 22px rgba(255,184,30,.9),0 0 44px rgba(255,151,0,.38),inset 0 0 10px rgba(255,248,198,.7);cursor:pointer}
+.tt-choice-mark{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,232,153,.9);border-radius:11px;background:radial-gradient(ellipse at 50% 35%,#211500 0%,#080600 72%,#000 100%);font:900 clamp(78px,15vw,150px)/.9 ImpactLocal,'Arial Black',sans-serif;background-clip:padding-box;color:#ffc94b;-webkit-text-stroke:1.5px #8e4d08;text-shadow:0 1px 0 #fff0a0,0 4px 0 #a75b08,0 7px 0 #633400,0 0 12px #ff9f00,0 0 26px rgba(255,190,35,.9)}
+.tt-choice:active{transform:translateY(2px);box-shadow:0 0 8px #fff0a0,0 0 28px rgba(255,184,30,1),inset 0 0 14px rgba(255,248,198,.8)}
+@media(max-width:520px){.tt-choice{width:clamp(112px,34vw,170px);height:clamp(112px,34vw,170px)}.tt-choice-mark{font-size:clamp(76px,23vw,124px)}}
+@media(max-height:520px){.tt-choose-screen{gap:10px}.tt-choice{width:min(24vh,150px);height:min(24vh,150px)}.tt-choice-mark{font-size:min(17vh,110px)}}
 .tt-board{width:min(72vw,58vh,620px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));border:3px solid #ffdf83;border-radius:8px;overflow:hidden;background:#020202;box-shadow:0 0 5px #fff0a0,0 0 18px rgba(255,183,24,.95),0 0 42px rgba(255,151,0,.38),inset 0 0 18px rgba(255,194,46,.12)}
 .tt-cell{position:relative;background:#020202;border:1px solid #d99b24;display:flex;align-items:center;justify-content:center;font:900 clamp(64px,15vw,150px)/1 ImpactLocal,'Arial Black',sans-serif;cursor:pointer;min-width:0;min-height:0;padding:0;overflow:hidden;box-shadow:inset 0 0 8px rgba(255,183,24,.12)}
 .tt-cell:nth-child(3n){border-right:0}
@@ -622,10 +630,12 @@ body.kloo-pc-browser .kloo-award-ok{display:block!important;margin:6px auto 0!im
  <div class="tt-shell">
   <div class="tt-title">КРЕСТИКИ-НОЛИКИ</div>
   <div id="tt-home" class="tt-actions"><button class="tt-btn" onclick="ttShowChoose()">ИГРАТЬ</button><button class="tt-btn exit" onclick="ttExit()">ВЫЙТИ</button></div>
-  <div id="tt-choose" class="tt-hidden">
+  <div id="tt-choose" class="tt-hidden tt-choose-screen">
    <div class="tt-subtitle">ВЫБЕРИ, ЗА КОГО ИГРАТЬ</div>
-   <div class="tt-actions" style="margin-top:16px"><button class="tt-btn" onclick="ttStart('X')">ИГРАТЬ ЗА X</button><button class="tt-btn" onclick="ttStart('O')">ИГРАТЬ ЗА O</button></div>
-   <div class="tt-actions" style="margin-top:14px"><button class="tt-btn exit" onclick="ttShowHome()">НАЗАД</button><button class="tt-btn exit" onclick="ttExit()">ВЫЙТИ</button></div>
+   <div class="tt-choice-row">
+    <button class="tt-choice" type="button" aria-label="Играть за X" onclick="ttStart('X')"><span class="tt-choice-mark">X</span></button>
+    <button class="tt-choice" type="button" aria-label="Играть за O" onclick="ttStart('O')"><span class="tt-choice-mark">O</span></button>
+   </div>
   </div>
   <div id="tt-play" class="tt-hidden" style="width:100%;flex-direction:column;align-items:center;gap:14px">
    <div id="tt-status" class="tt-status"></div><div id="tt-board" class="tt-board"></div>
