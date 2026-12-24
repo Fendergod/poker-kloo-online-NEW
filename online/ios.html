@@ -668,7 +668,7 @@ html, body {
   <div id="stage" class="land light"></div>
   <button id="leader-close" onclick="exitLeaderView()">✕</button>
 </div>
-<div id="splash" onclick="if(!event.target.closest('#sp-yt,#sp-mute,#sp-gear,#sp-snd,#sp-set,#sp-fs,#sp-fs-btn')&&window.openLobby)window.openLobby()" ontouchend="if(!event.target.closest('#sp-yt,#sp-mute,#sp-gear,#sp-snd,#sp-set,#sp-fs,#sp-fs-btn')&&window.openLobby)window.openLobby()" onpointerup="if(!event.target.closest('#sp-yt,#sp-mute,#sp-gear,#sp-snd,#sp-set,#sp-fs,#sp-fs-btn')&&window.openLobby)window.openLobby()">
+<div id="splash" onclick="if((!window.__splashEntryAt||Date.now()-window.__splashEntryAt>700)&&!event.target.closest('#sp-yt,#sp-mute,#sp-gear,#sp-snd,#sp-set,#sp-fs,#sp-fs-btn')&&window.openLobby){window.__splashEntryAt=Date.now();window.openLobby();}" ontouchend="if((!window.__splashEntryAt||Date.now()-window.__splashEntryAt>700)&&!event.target.closest('#sp-yt,#sp-mute,#sp-gear,#sp-snd,#sp-set,#sp-fs,#sp-fs-btn')&&window.openLobby){window.__splashEntryAt=Date.now();window.openLobby();}" onpointerup="if((!window.__splashEntryAt||Date.now()-window.__splashEntryAt>700)&&!event.target.closest('#sp-yt,#sp-mute,#sp-gear,#sp-snd,#sp-set,#sp-fs,#sp-fs-btn')&&window.openLobby){window.__splashEntryAt=Date.now();window.openLobby();}">
   <img id="splash-img" src="Zastavka.png" alt="">
   <div id="splash-hint">НАЖМИТЕ ДЛЯ ВХОДА В ОНЛАЙН</div>
   <div id="sp-yt" aria-hidden="true" onclick="event.stopPropagation()"></div>
