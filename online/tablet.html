@@ -579,6 +579,15 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 .kloo-award-ok{display:block!important;margin:6px auto 0!important;min-width:120px!important;padding:8px 36px!important;background:linear-gradient(#e9bd50,#9b6412)!important;border:2px solid #fff0a8!important;color:#251500!important;font-weight:900!important}
 @media(max-height:520px){.kloo-award-shell{width:min(84vw,62vh)!important}.kloo-award-ok{margin-top:3px!important;padding:5px 28px!important}}
 </style>
+<style id="kloo-pc-winner-notice-style">
+body.kloo-pc-browser .kloo-pc-winner-modal{align-items:center!important;justify-content:center!important;padding:12px!important;z-index:10060!important;background:rgba(0,0,0,.9)!important;box-sizing:border-box!important}
+body.kloo-pc-browser .kloo-pc-winner-box{max-width:480px!important;width:min(92vw,480px)!important;text-align:center!important}
+body.kloo-pc-browser .kloo-pc-winner-title{font-size:22px!important}
+body.kloo-pc-browser .kloo-pc-winner-names{font-size:18px;font-weight:bold;line-height:1.2;color:#F5D77F;overflow-wrap:anywhere;margin-top:-8px}
+body.kloo-pc-browser .kloo-pc-winner-names:empty{display:none}
+body.kloo-pc-browser .kloo-pc-winner-rule{height:2px;background:#FFEA00;width:100%}
+body.kloo-pc-browser .kloo-pc-winner-text{font-size:18px;font-weight:bold;line-height:1.4;color:#FFF;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <div id="root">
@@ -652,6 +661,15 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
       <div class="kloo-award-copy kloo-award-line3" id="kloo-award-line3"></div>
     </div>
     <button class="m-btn kloo-award-ok" onclick="closeCongrats()">ОК</button>
+  </div>
+</div>
+<div id="modal-pc-winner-notice" class="modal-bg kloo-pc-winner-modal">
+  <div class="modal-box kloo-pc-winner-box">
+    <div class="m-title kloo-pc-winner-title">ПОЗДРАВЛЯЮ!</div>
+    <div id="pc-winner-names" class="kloo-pc-winner-names"></div>
+    <div class="kloo-pc-winner-rule"></div>
+    <div id="pc-winner-text" class="kloo-pc-winner-text"></div>
+    <button class="m-btn" style="background:#008040;align-self:center;padding:10px 42px" onclick="closeCongrats()">ОК</button>
   </div>
 </div>
 <div id="modal-kloo-test-congrats" class="modal-bg kloo-test-congrats-modal">
@@ -1320,28 +1338,13 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
   const indexes=Array.isArray(winnerIndexes)&&winnerIndexes.length?winnerIndexes:[pIdx];
   const names=indexes.map(i=>String(players[i]||("ИГРОК-"+(i+1))).trim()||("ИГРОК-"+(i+1)));
   const winnerLine=(names.length>1?"ПОБЕДИЛИ ":"ПОБЕДИЛ ")+names.join(" И ")+"!";
-  const art=document.getElementById("kloo-award-art");
-  const img=document.getElementById("kloo-award-image");
-  const head=document.getElementById("kloo-award-head");
-  const l1=document.getElementById("kloo-award-line1");
-  const l2=document.getElementById("kloo-award-line2");
-  const l3=document.getElementById("kloo-award-line3");
-  const leader=kind==="leader";
-  art.classList.toggle("is-leader",leader);
-  img.src=leader?"winner-blue.jpg":"winner-red.jpg";
-  head.textContent="ПОЗДРАВЛЯЮ!";
-  l1.textContent=winnerLine;
-  l2.textContent=leader?"ВАША ПАРТИЯ В СПИСКЕ ЛИДЕРОВ":("С "+Number(score)+" ОЧКАМИ!");
-  l3.textContent=leader?("НА "+Number(rank)+" МЕСТО"):"";
-  l3.style.display=leader?"block":"none";
-  requestAnimationFrame(()=>[head,l1,l2,l3].forEach(el=>{
-    if(!el.textContent)return;
-    el.style.fontSize="";
-    const max=parseFloat(getComputedStyle(el).fontSize),min=9;
-    let size=max;el.style.fontSize=size+"px";
-    while(el.scrollWidth>el.clientWidth&&size>min){size-=1;el.style.fontSize=size+"px";}
-  }));
-  openModal("modal-congrats");
+  const winners=document.getElementById("pc-winner-names");
+  const body=document.getElementById("pc-winner-text");
+  if(!winners||!body)return false;
+  winners.textContent=winnerLine;
+  if(kind==="leader")body.innerHTML="С "+Number(score)+" ОЧКАМИ!<br><br>ВАША ПАРТИЯ ПОПАЛА<br>В СПИСОК ЛИДЕРОВ<br>НА "+Number(rank)+" МЕСТО";
+  else body.innerHTML="С "+Number(score)+" ОЧКАМИ!";
+  openModal("modal-pc-winner-notice");
   return true;
 }
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
@@ -1366,7 +1369,7 @@ checkLeaderboard = function(pIdx, score, winnerIndexes) {
   try { const f=new Audio("fanfare.mp3");f.volume=0.8;f.play().catch(()=>{}); } catch(e) {}
 };
 async function closeCongrats() {
-  closeModal("modal-congrats");
+  closeModal("modal-pc-winner-notice");
   if(!isKlooPCBrowser())return;
   gameAwarded=false;lastAwardedGrid="";
   if(finishTimer)clearTimeout(finishTimer);
