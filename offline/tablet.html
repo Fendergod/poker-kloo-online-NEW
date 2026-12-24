@@ -556,6 +556,27 @@ body.kloo-pc-browser .kloo-award-ok{display:block!important;margin:6px auto 0!im
 .kloo-award-ok{display:block!important;margin:6px auto 0!important;min-width:120px!important;padding:8px 36px!important;background:linear-gradient(#e9bd50,#9b6412)!important;border:2px solid #fff0a8!important;color:#251500!important;font-weight:900!important}
 @media(max-height:520px){.kloo-award-shell{width:min(84vw,calc(78vh * 2.459))!important}.kloo-award-ok{margin-top:3px!important;padding:5px 28px!important}}
 </style>
+
+<style id="offline-tictactoe-css">
+#settings-secret-trigger{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:9px;background:#D50000;color:#fff;font:bold 38px/1 Georgia,serif;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#settings-secret-trigger.visible{display:flex}
+#modal-settings .m-hdr{gap:8px}
+#modal-settings .m-hdr .m-title{cursor:pointer;touch-action:manipulation}
+#modal-tictactoe{z-index:1300;background:rgba(0,0,0,.94)}
+#modal-tictactoe .tt-shell{width:min(92vw,620px);max-height:92dvh;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#3b2a08 0%,#17130a 42%,#050505 100%);border:3px solid #f5d77f;border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:0 0 24px rgba(255,190,35,.28),inset 0 0 22px rgba(255,205,90,.12);display:flex;flex-direction:column;align-items:center;gap:18px;color:#ffe7a0;text-align:center}
+.tt-title{font:bold clamp(24px,5vw,38px) Georgia,serif;letter-spacing:1px;color:#ffe08a;text-shadow:0 2px 0 #8a5a08,0 4px 0 #4d3000,0 0 16px rgba(255,190,40,.65)}
+.tt-subtitle{font:bold clamp(15px,3vw,20px) Georgia,serif;color:#f5d77f}
+.tt-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;width:100%}
+.tt-btn{min-width:145px;min-height:50px;padding:10px 22px;border:2px solid #ffdf83;border-radius:10px;background:linear-gradient(180deg,#f9d56c 0%,#b77a12 48%,#633900 100%);color:#1a1000;font:bold 17px Georgia,serif;box-shadow:0 4px 0 #4b2b00,0 0 14px rgba(255,191,48,.22);cursor:pointer}
+.tt-btn.exit{background:linear-gradient(180deg,#555 0%,#292929 100%);color:#fff;border-color:#b7a36b}
+.tt-board{width:min(72vw,390px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:3px solid #f5d77f;border-radius:10px;overflow:hidden;box-shadow:0 0 22px rgba(255,193,55,.3)}
+.tt-cell{background:linear-gradient(145deg,#19140a,#050505);border:1px solid #b78b35;display:flex;align-items:center;justify-content:center;font:bold clamp(48px,12vw,88px) Georgia,serif;cursor:pointer;min-width:0;min-height:0}
+.tt-mark{background:linear-gradient(180deg,#fff1b0 0%,#ffd65a 25%,#c88916 58%,#fff0a6 78%,#9b5c08 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #5b3600) drop-shadow(0 0 8px rgba(255,196,55,.55))}
+.tt-status{min-height:26px;font:bold 17px Georgia,serif;color:#ffe7a0}
+.tt-hidden{display:none!important}
+@media(max-width:520px){#modal-tictactoe .tt-shell{width:94vw;padding:14px;gap:14px}.tt-board{width:min(78vw,340px)}.tt-btn{min-width:120px}}
+</style>
+
 </head>
 <body>
 <div id="root">
@@ -579,7 +600,7 @@ body.kloo-pc-browser .kloo-award-ok{display:block!important;margin:6px auto 0!im
 </div>
 <div id="modal-settings" class="modal-bg">
   <div class="modal-box">
-    <div class="m-hdr"><div style="width:36px"></div><div class="m-title">НАСТРОЙКИ</div><button class="m-close" onclick="closeModal('modal-settings')">✕</button></div>
+    <div class="m-hdr"><button id="settings-secret-trigger" type="button" aria-label="Скрытая игра">?</button><div class="m-title">НАСТРОЙКИ</div><button class="m-close" onclick="closeModal('modal-settings')">✕</button></div>
     <button class="m-btn" style="background:#6A1B9A" onclick="openSlots('load')">ЗАГРУЗИТЬ ИГРУ</button>
     <button id="app-mode-toggle" class="is-offline" type="button" onclick="switchAppMode(event)" aria-label="Переключить режим игры"><span class="mode-side active">ОФЛАЙН</span><span class="mode-switch"></span><span class="mode-side">ОНЛАЙН</span></button>
     <div class="t-row"><div id="lbl-light" class="t-lbl left">СВЕТЛАЯ ТЕМА</div><div id="sw-theme" class="t-sw" onclick="toggleThemeSetting()"><div class="t-knob"></div></div><div id="lbl-dark" class="t-lbl right">ТЁМНАЯ ТЕМА</div></div>
@@ -590,6 +611,24 @@ body.kloo-pc-browser .kloo-award-ok{display:block!important;margin:6px auto 0!im
     <button id="settings-youtube" type="button" onclick="openYouTubeFromSettings(event)" aria-label="YouTube канал автора Alex Kloo"><img src="icons/youtube-author.png" alt="YouTube канал автора Alex Kloo"></button>
   </div>
 </div>
+
+<div id="modal-tictactoe" class="modal-bg" aria-hidden="true">
+ <div class="tt-shell">
+  <div class="tt-title">КРЕСТИКИ-НОЛИКИ</div>
+  <div id="tt-home" class="tt-actions"><button class="tt-btn" onclick="ttShowChoose()">ИГРАТЬ</button><button class="tt-btn exit" onclick="ttExit()">ВЫЙТИ</button></div>
+  <div id="tt-choose" class="tt-hidden">
+   <div class="tt-subtitle">ВЫБЕРИ, ЗА КОГО ИГРАТЬ</div>
+   <div class="tt-actions" style="margin-top:16px"><button class="tt-btn" onclick="ttStart('X')">ИГРАТЬ ЗА X</button><button class="tt-btn" onclick="ttStart('O')">ИГРАТЬ ЗА O</button></div>
+   <div class="tt-actions" style="margin-top:14px"><button class="tt-btn exit" onclick="ttShowHome()">НАЗАД</button><button class="tt-btn exit" onclick="ttExit()">ВЫЙТИ</button></div>
+  </div>
+  <div id="tt-play" class="tt-hidden" style="width:100%;flex-direction:column;align-items:center;gap:14px">
+   <div id="tt-status" class="tt-status"></div><div id="tt-board" class="tt-board"></div>
+   <div id="tt-result-actions" class="tt-actions tt-hidden"><button class="tt-btn" onclick="ttShowChoose()">ЕЩЁ РАЗ</button><button class="tt-btn exit" onclick="ttExit()">ВЫЙТИ</button></div>
+   <button id="tt-leave" class="tt-btn exit" onclick="ttExit()">ВЫЙТИ</button>
+  </div>
+ </div>
+</div>
+
 <div id="modal-exit" class="modal-bg">
   <div class="modal-box" style="border-color:#00C853; max-width:480px">
     <div class="m-title">УВЕРЕН, ЧТО НАИГРАЛСЯ ?</div>
@@ -1813,5 +1852,32 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
   }, true);
 })();
 </script>
+
+<script id="offline-tictactoe-js">
+(function(){
+ const trigger=document.getElementById('settings-secret-trigger'),title=document.querySelector('#modal-settings .m-title'),settings=document.getElementById('modal-settings'),game=document.getElementById('modal-tictactoe');
+ if(!trigger||!title||!settings||!game)return;
+ let tapAt=0,shown=false,cells=Array(9).fill(''),human='X',computer='O',turn='X',finished=false;
+ function setSecret(on){shown=!!on;trigger.classList.toggle('visible',shown);trigger.setAttribute('aria-hidden',String(!shown));}
+ function resetSecret(){tapAt=0;setSecret(false);}
+ title.addEventListener('click',function(e){if(e.target.closest('button'))return;const now=Date.now();if(now-tapAt<480){tapAt=0;setSecret(!shown);}else tapAt=now;});
+ trigger.addEventListener('click',function(e){e.stopPropagation();resetSecret();ttShowHome();game.style.display='flex';game.setAttribute('aria-hidden','false');});
+ const oldOpen=window.openSettings;window.openSettings=function(){resetSecret();return oldOpen.apply(this,arguments);};
+ const oldClose=window.closeModal;window.closeModal=function(id){if(id==='modal-settings')resetSecret();return oldClose.apply(this,arguments);};
+ const oldSplash=window.showSplash;if(typeof oldSplash==='function')window.showSplash=function(){resetSecret();return oldSplash.apply(this,arguments);};
+ window.ttShowHome=function(){document.getElementById('tt-home').classList.remove('tt-hidden');document.getElementById('tt-choose').classList.add('tt-hidden');document.getElementById('tt-play').classList.add('tt-hidden');};
+ window.ttShowChoose=function(){document.getElementById('tt-home').classList.add('tt-hidden');document.getElementById('tt-choose').classList.remove('tt-hidden');document.getElementById('tt-play').classList.add('tt-hidden');};
+ window.ttExit=function(){game.style.display='none';game.setAttribute('aria-hidden','true');resetSecret();settings.style.display='flex';};
+ window.ttStart=function(side){human=side;computer=side==='X'?'O':'X';cells=Array(9).fill('');turn='X';finished=false;document.getElementById('tt-home').classList.add('tt-hidden');document.getElementById('tt-choose').classList.add('tt-hidden');document.getElementById('tt-play').classList.remove('tt-hidden');document.getElementById('tt-play').style.display='flex';document.getElementById('tt-result-actions').classList.add('tt-hidden');document.getElementById('tt-leave').classList.remove('tt-hidden');ttDraw();if(turn===computer)setTimeout(ttComputerMove,280);};
+ function winner(b){for(const [a,c,d] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return b.every(Boolean)?'draw':null;}
+ function score(b,depth,maximizing){const w=winner(b);if(w==='O')return 10-depth;if(w==='X')return depth-10;if(w==='draw')return 0;let best=maximizing?-Infinity:Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]=maximizing?'O':'X';const v=score(b,depth+1,!maximizing);b[i]='';best=maximizing?Math.max(best,v):Math.min(best,v);}return best;}
+ function bestMove(){let best=-Infinity,move=-1;for(let i=0;i<9;i++)if(!cells[i]){cells[i]=computer;const v=score(cells,0,computer==='X');cells[i]='';if(v>best){best=v;move=i;}}return move;}
+ function ttDraw(){const board=document.getElementById('tt-board');board.innerHTML='';cells.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='tt-cell';b.setAttribute('aria-label','Клетка '+(i+1));if(v){const span=document.createElement('span');span.className='tt-mark';span.textContent=v;b.appendChild(span);}b.disabled=!!v||finished||turn!==human;b.addEventListener('click',()=>ttHumanMove(i));board.appendChild(b);});const w=winner(cells),status=document.getElementById('tt-status');if(w){finished=true;status.textContent=w==='draw'?'НИЧЬЯ':(w===human?'ТЫ ПОБЕДИЛ!':'ПОБЕДИЛ КОМПЬЮТЕР');document.getElementById('tt-result-actions').classList.remove('tt-hidden');document.getElementById('tt-leave').classList.add('tt-hidden');}else status.textContent=turn===human?'ТВОЙ ХОД ('+human+')':'ХОД КОМПЬЮТЕРА ('+computer+')';}
+ function ttHumanMove(i){if(finished||turn!==human||cells[i])return;cells[i]=human;turn=computer;ttDraw();if(!finished)setTimeout(ttComputerMove,320);}
+ function ttComputerMove(){if(finished)return;const i=bestMove();if(i>=0){cells[i]=computer;turn=human;}ttDraw();}
+ resetSecret();
+})();
+</script>
+
 </body>
 </html>
