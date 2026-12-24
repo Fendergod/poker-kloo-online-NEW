@@ -694,6 +694,7 @@ const ROWS_MAP = [
 ];
 
 let grid = Array.from({length:16}, ()=>Array(12).fill(""));
+let finishGridSnapshot = "";
 let players = ["ИГРОК-1","ИГРОК-2","ИГРОК-3","ИГРОК-4"];
 let selR = -1, selC = -1, portRound = 0, portKbdVis = false, portKbdLock = false, replaceOnType = false, viewOnly = false;
 let sessionId = Date.now().toString(), autoStepTimer = null, finishTimer = null, pendingSlotIdx = -1;
@@ -1129,6 +1130,13 @@ function moveSel(dr, dc) { if (!viewOnly) { playKeySound(false); if (selR<0||sel
 function getInt(r,c) { const v=parseInt(grid[r][c],10); return isNaN(v)?0:v; }
 function hasAny(c,rows) { return rows.some(r=>grid[r][c].trim()!==""&&grid[r][c].trim()!=="-"); }
 function refreshAll() {
+  // Перезапускаем отсчёт завершения только при реальном изменении игровых данных.
+  // Выбор ячейки и обычные перерисовки таблицы таймер не сбрасывают.
+  const currentGridSnapshot = JSON.stringify(grid);
+  if (currentGridSnapshot !== finishGridSnapshot) {
+    finishGridSnapshot = currentGridSnapshot;
+    if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
+  }
   const isPort = getCfg().orient==="portrait";
   for (let r=0;r<16;r++) for (let c=0;c<12;c++) {
     if (isPort && c%3!==portRound) continue;
