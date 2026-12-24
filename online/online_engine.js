@@ -40,7 +40,8 @@
     if(Array.isArray(s.turnBaseGrid))for(let r=0;r<16;r++){const row=s.turnBaseGrid[r].slice();for(let c=k*3;c<9;c++)s.turnBaseGrid[r][c]=row[c+3]??"";for(let c=9;c<12;c++)s.turnBaseGrid[r][c]="";}
     if(s.edCell&&Number.isInteger(s.edCell.c)){if(Math.floor(s.edCell.c/3)===k)s.edCell=null;else if(Math.floor(s.edCell.c/3)>k)s.edCell.c-=3;}
     for(let i=0;i<4;i++)if(!s.seats[i])s.players[i]="ИГРОК-"+(i+1);
-    if(!s.seats.some(Boolean)){Object.assign(s,defSt());if(testRoomMode)s.dig=false;}
+    if(testRoomMode)s.testFinished=Boolean(s.seats.some(Boolean)&&s.seats.every((seat,i)=>!seat||cntF(s.grid,i)>=48));
+    if(!s.seats.some(Boolean)){Object.assign(s,defSt());if(testRoomMode){s.dig=false;s.testFinished=false;}}
     else if(oldTurn===k){s.turn=nxtT(s,(k+3)%4);s.rc=0;s.firstDice=null;s.frz=[false,false,false,false,false];s.rEnd=0;s.edCell=null;s.turnBaseGrid=s.grid.map(r=>r.slice());}
     else if(oldTurn>k)s.turn=oldTurn-1;
   }
@@ -142,7 +143,7 @@ function dieSVG(v,frz,foreign){
     for(let r=0;r<16;r++)for(let k=0;k<3;k++)raw.grid[r][index*3+k]="";
     for(let r=0;r<=12;r++)for(let k=0;k<3;k++)raw.grid[r][index*3+k]="0";
     raw.grid[13][index*3]="200";raw.grid[13][index*3+1]="100";raw.grid[13][index*3+2]="0";
-    raw.turnBaseGrid=raw.grid.map(row=>row.slice());raw.dig=false;
+    raw.turnBaseGrid=raw.grid.map(row=>row.slice());raw.dig=false;raw.testFinished=false;
   }
   async function claimSeat(index,name){
     for(let attempt=0;attempt<5;attempt++){
@@ -464,7 +465,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
             raw.grid=Array.from({length:16},()=>Array(12).fill(""));
             for(let i=0;i<4;i++)if(raw.seats?.[i])seedTestSeat(raw,i);
             raw.turn=(raw.seats||[]).findIndex(Boolean);if(raw.turn<0)raw.turn=0;
-            raw.dig=false;raw.rc=0;raw.firstDice=null;raw.rEnd=0;raw.frz=[false,false,false,false,false];raw.diceOwner=null;raw.edCell=null;raw.testRound=(Number(raw.testRound)||0)+1;
+            raw.dig=false;raw.rc=0;raw.firstDice=null;raw.rEnd=0;raw.frz=[false,false,false,false,false];raw.diceOwner=null;raw.edCell=null;raw.testFinished=false;raw.testRound=(Number(raw.testRound)||0)+1;
           });
           if(!tx.ok)return false;
           st=Object.assign(defSt(),tx.state);grid=st.grid.map(row=>row.slice());window.turnBaseGrid=(st.turnBaseGrid||st.grid).map(row=>row.slice());window.__testRoomAwarded=false;testRoomRoundSeen=Number(st.testRound)||0;syncUI(st,true,true);return true;
@@ -529,7 +530,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
           if(raw.turn!==slot||raw.seats?.[slot]?.uid!==UID)return false;
           raw.grid=Array.from({length:16},(_,r)=>Array.from({length:12},(_,c)=>String(raw.grid?.[r]?.[c]??"")));
           for(let r=0;r<16;r++)for(let c=slot*3;c<slot*3+3;c++)raw.grid[r][c]=String(grid?.[r]?.[c]??"");
-          raw.turnBaseGrid=raw.grid.map(row=>row.slice());raw.turn=nxtT(raw,slot);raw.dig=false;raw.rc=0;raw.firstDice=null;raw.frz=[false,false,false,false,false];raw.rEnd=0;raw.diceOwner=null;raw.edCell=null;
+          raw.turnBaseGrid=raw.grid.map(row=>row.slice());raw.turn=nxtT(raw,slot);raw.testFinished=Boolean(raw.seats.some(Boolean)&&raw.seats.every((seat,i)=>!seat||cntF(raw.grid,i)>=48));raw.dig=false;raw.rc=0;raw.firstDice=null;raw.frz=[false,false,false,false,false];raw.rEnd=0;raw.diceOwner=null;raw.edCell=null;
         });
         if(!tx.ok){if(tx.state){st=Object.assign(defSt(),tx.state);syncUI(st,true,true);}return;}
         st=Object.assign(defSt(),tx.state);grid=st.grid.map(row=>row.slice());window.turnBaseGrid=(st.turnBaseGrid||st.grid).map(row=>row.slice());edCell=null;syncUI(st,true,true);dock();
@@ -841,7 +842,7 @@ if(typeof buildUI==="function"&&!buildUI._onlSync){const _ob=buildUI;buildUI=fun
   if(typeof oldSaveAuto==="function")window.saveAuto=function(){if(testRoomMode)return;return oldSaveAuto.apply(this,arguments);};
   const oldCheck=window.checkLeaderboard;
   if(typeof oldCheck==="function")window.checkLeaderboard=function(pIdx,score,winnerIndexes){
-    if(testRoomMode){if(window.__testRoomAwarded)return;window.__testRoomAwarded=true;const leaders=Number(score)>200&&typeof getLeaders==="function"?getLeaders().slice().sort((a,b)=>Number(b.score)-Number(a.score)):[];const rank=Number(score)>200?leaders.filter(x=>Number(x.score)>=Number(score)).length+1:0;if(typeof window.showKlooWinnerAward==="function")window.showKlooWinnerAward(rank>0?"leader":"winner",pIdx,score,rank,winnerIndexes);return;}
+    if(testRoomMode){if(!st?.testFinished||window.__testRoomAwarded)return;window.__testRoomAwarded=true;const leaders=Number(score)>200&&typeof getLeaders==="function"?getLeaders().slice().sort((a,b)=>Number(b.score)-Number(a.score)):[];const rank=Number(score)>200?leaders.filter(x=>Number(x.score)>=Number(score)).length+1:0;if(typeof window.showKlooWinnerAward==="function")window.showKlooWinnerAward(rank>0?"leader":"winner",pIdx,score,rank,winnerIndexes);return;}
     return oldCheck.apply(this,arguments);
   };
 })();
