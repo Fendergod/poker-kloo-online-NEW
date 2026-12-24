@@ -422,7 +422,39 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     },remaining);
   }
   const _rst=window.resetGame;
-  if(typeof _rst==="function"){window.resetGame=async function(){if(testMode){showGameNotice("В тестовом режиме сброс недоступен. Завершите тест или выйдите.");return;}if(st){if(slot!==0){alert("Сброс таблицы доступен только Игроку 1!");return;}_rst.apply(this,arguments);edCell=null;lock=true;dock();pendingWrite=mutateRoom(raw=>{if(raw.seats?.[0]?.uid!==UID)return false;raw.grid=grid.map(rw=>[...rw]);raw.turnBaseGrid=raw.grid.map(rw=>[...rw]);raw.turn=0;raw.rc=0;raw.firstDice=null;raw.rEnd=0;raw.frz=[false,false,false,false,false];raw.diceOwner=null;raw.edCell=null;}).then(tx=>{if(tx.ok){st=Object.assign(defSt(),tx.state);syncUI(st,true);}else if(tx.state){st=Object.assign(defSt(),tx.state);syncUI(st,true);}}).catch(()=>{}).finally(()=>{lock=false;});}else{_rst.apply(this,arguments);}};}
+  if(typeof _rst==="function"){
+    window.resetGame=async function(){
+      if(testMode){showGameNotice("В тестовом режиме сброс недоступен. Завершите тест или выйдите.");return false;}
+      if(st){
+        const congratsRestart=window.__klooCongratsRestart===true;
+        if(slot!==0&&!congratsRestart){alert("Сброс таблицы доступен только Игроку 1!");return false;}
+        _rst.apply(this,arguments);edCell=null;rolling=false;timers.forEach(clearInterval);timers=Array();lock=true;dock();
+        if(congratsRestart)window.turnBaseGrid=grid.map(rw=>[...rw]);
+        let resetOk=false;
+        pendingWrite=mutateRoom(raw=>{
+          if(!congratsRestart&&raw.seats?.[0]?.uid!==UID)return false;
+          raw.grid=grid.map(rw=>[...rw]);raw.turnBaseGrid=grid.map(rw=>[...rw]);
+          raw.turn=0;raw.rc=0;raw.firstDice=null;raw.rEnd=0;raw.frz=[false,false,false,false,false];
+          raw.diceOwner=null;raw.edCell=null;
+          if(congratsRestart){
+            raw.dig=true;raw.dice=[1,2,3,4,5];raw.spd=[1,1,1,1,1];
+            raw.rollSeq=(Number(raw.rollSeq)||0)+1;raw.rollStartedAt=Date.now()-5000;
+          }
+        }).then(tx=>{
+          if(tx.ok){st=Object.assign(defSt(),tx.state);if(congratsRestart)lastSeenRollSeq=Number(st.rollSeq)||0;syncUI(st,true);resetOk=true;}
+          else if(tx.state){st=Object.assign(defSt(),tx.state);syncUI(st,true);}
+        }).catch(()=>{}).finally(()=>{lock=false;});
+        await pendingWrite;
+        return resetOk;
+      }else{_rst.apply(this,arguments);return true;}
+    };
+    window.restartKlooGameAfterCongrats=async function(){
+      const previous=window.__klooCongratsRestart;
+      window.__klooCongratsRestart=true;
+      try{const ok=await window.resetGame();if(ok===false)throw new Error("Не удалось сбросить общую партию. Возможно, она уже была перезапущена.");return true;}
+      finally{window.__klooCongratsRestart=previous;}
+    };
+  }
   let passing=false;
   let gameNoticeTimer=null;
   function showGameNotice(message){
