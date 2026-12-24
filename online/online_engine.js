@@ -1,5 +1,5 @@
 (function(){
-  const DB="".concat("https://","poker-kloo-online-default-rtdb.europe-west1.","firebasedatabase",".app/room-new.json");
+  const DB="".concat("https://","poker-kloo-online-default-rtdb.europe-west1.","firebasedatabase",".app/room.json");
   let UID="",MY_NAME="",savedNick="";
   try{UID=localStorage.getItem("pknew_uid")||"";MY_NAME=(localStorage.getItem("pknew_myname")||"").slice(0,7);savedNick=(localStorage.getItem("pknew_nick")||MY_NAME||"").slice(0,7);}catch(e){}
   if(!UID){UID="u_"+Math.random().toString(36).slice(2,10);try{localStorage.setItem("pknew_uid",UID);}catch(e){}}
