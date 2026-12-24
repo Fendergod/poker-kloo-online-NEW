@@ -1,0 +1,31 @@
+{
+  "name": "poker-kloo-desktop",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Windows desktop wrapper for Poker KLOO online/offline game",
+  "main": "main.cjs",
+  "scripts": { "dist": "electron-builder --win portable --x64 --publish never" },
+  "devDependencies": { "electron": "^39.0.0", "electron-builder": "^26.0.12" },
+  "build": {
+    "appId": "com.fendergod.pokerkloo",
+    "productName": "Покер Онлайн",
+    "asar": true,
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "preload.cjs", "package.json"],
+    "win": {
+      "target": [{ "target": "portable", "arch": ["x64"] }],
+      "artifactName": "Покер Онлайн.exe",
+      "icon": "../dice-build.ico"
+    },
+    "portable": { "requestExecutionLevel": "user" },
+    "extraResources": [
+      { "from": "../offline", "to": "game/offline" },
+      { "from": "../online", "to": "game/online" },
+      { "from": "../icon-512.png", "to": "game/icon-512.png" },
+      { "from": "../manifest.json", "to": "game/manifest.json" },
+      { "from": "../pisa.mp3", "to": "game/pisa.mp3" },
+      { "from": "../super.png", "to": "game/super.png" },
+      { "from": "../dice.ico", "to": "dice.ico" }
+    ]
+  }
+}
