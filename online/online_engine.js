@@ -591,7 +591,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
         }
       }else{
         const first=Array.isArray(st.firstDice)&&st.firstDice.length===5?st.firstDice:(Number(st.rc)>0&&Array.isArray(st.dice)&&st.dice.length===5?st.dice:null);
-        const source=Array.isArray(st.turnBaseGrid)?st.turnBaseGrid:(Array.isArray(window.turnBaseGrid)?window.turnBaseGrid:st.grid);
+        const source=Array.isArray(st.grid)?st.grid:(Array.isArray(st.turnBaseGrid)?st.turnBaseGrid:window.turnBaseGrid);
         allowed=first?okDice(15,first,1,c,source,first):[0];
       }
     }else{
