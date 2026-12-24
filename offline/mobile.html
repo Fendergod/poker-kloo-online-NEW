@@ -1071,7 +1071,7 @@ function refreshAll() {
   for (let p=0;p<4;p++) document.getElementById(`pname-${p}`)?.classList.toggle("leader", actP.includes(p)&&gT[p]===bGt&&bGt>0);
   saveAuto();
   if (finishTimer) clearTimeout(finishTimer);
-  if (!viewOnly && actP.length && allFin) { const ab=actP.filter(p=>gT[p]>200); if (ab.length) { const mx=Math.max(...ab.map(p=>gT[p])); finishTimer=setTimeout(()=>checkLeaderboard(ab.find(p=>gT[p]===mx),mx),2000); } }
+  if (!viewOnly && actP.length && allFin) { const mx=Math.max(...actP.map(p=>gT[p])); const winners=actP.filter(p=>gT[p]===mx); finishTimer=setTimeout(()=>checkLeaderboard(winners[0],mx,winners),2000); }
 }
 function toggleThemeQuick() { if (!viewOnly) { setCfg({theme:getCfg().theme==="dark"?"light":"dark"}); buildUI(); } }
 function toggleSoundQuick() { if (!viewOnly) { const n=!getCfg().keySound; setCfg({keySound:n}); if (n) playKeySound(true); document.querySelectorAll('.vkey[data-kind="sound"]').forEach(el=>el.innerHTML=svgIcon("sound")); } }
@@ -1267,23 +1267,25 @@ checkLeaderboard = function(pIdx, score, winnerIndexes) {
   lastAwardedGrid = curSnap;
   saveAuto();
 
-  let items = getLeaders();
-  const r = players.filter(n => n.trim() && !/^игрок\s*[1-4]$/i.test(n.trim()));
-  const dt = new Date().toLocaleDateString("ru-RU", {day:"2-digit", month:"2-digit", year:"2-digit"});
-  const newKey = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6);
-  items.push({
-    key: newKey,
-    title: `${r.length ? r.join("-") : "Партия"} ${dt}`,
-    score: score,
-    grid: JSON.parse(curSnap),
-    players: [...players]
-  });
-  items.sort((a, b) => b.score - a.score);
-  items = items.slice(0, 10);
-  setLeaders(items);
-
-  const rank = items.findIndex(x => x.key === newKey) + 1;
-  showKlooDeviceWinnerNotice(Number(score)>200&&rank>0?"leader":"winner",pIdx,score,rank,winnerIndexes);
+  let rank = 0;
+  if (Number(score) > 200) {
+    let items = getLeaders();
+    const r = players.filter(n => n.trim() && !/^игрок\s*[1-4]$/i.test(n.trim()));
+    const dt = new Date().toLocaleDateString("ru-RU", {day:"2-digit", month:"2-digit", year:"2-digit"});
+    const newKey = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6);
+    items.push({
+      key: newKey,
+      title: `${r.length ? r.join("-") : "Партия"} ${dt}`,
+      score: score,
+      grid: JSON.parse(curSnap),
+      players: [...players]
+    });
+    items.sort((a, b) => b.score - a.score);
+    items = items.slice(0, 10);
+    setLeaders(items);
+    rank = items.findIndex(x => x.key === newKey) + 1;
+  }
+  showKlooDeviceWinnerNotice(rank > 0 ? "leader" : "winner",pIdx,score,rank,winnerIndexes);
   try { const f = new Audio("fanfare.mp3"); f.volume = 0.8; f.play().catch(()=>{}); } catch(e) {}
 };
 
