@@ -982,7 +982,7 @@ function inputChar(ch) {
   if (autoStepTimer) clearTimeout(autoStepTimer);
   if (getCfg().autoStep && nxt !== "" && nxt !== "-") {
     const al = vv.map(String), hl = al.some(s => s.startsWith(nxt) && s.length > nxt.length);
-    if (!hl) autoStepTimer = setTimeout(() => {
+    if (!hl || isStrM || isStrB) autoStepTimer = setTimeout(() => {
       sanitizeCell(selR, selC);
       if (selR >= 0 && selC >= 0) { lastR = selR; lastC = selC; }
       selR = -1; selC = -1; refreshAll();
