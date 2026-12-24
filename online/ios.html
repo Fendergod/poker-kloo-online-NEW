@@ -1402,11 +1402,17 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
 }
 
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
-  const scoreCell = document.getElementById(`gt-${pIdx}`);
-  const scoreText = scoreCell ? String(scoreCell.textContent || "").trim() : "";
-  const totalScore = scoreText === "" ? NaN : Number(scoreText);
-  if (!Number.isFinite(totalScore)) return;
-  score = totalScore;
+  // Use the displayed final totals for every player; ties remain joint winners.
+  const totals = [];
+  for (let p = 0; p < 4; p++) {
+    const cell = document.getElementById(`gt-${p}`);
+    const raw = cell ? String(cell.textContent || "").trim() : "";
+    if (raw !== "" && Number.isFinite(Number(raw))) totals.push({p, score:Number(raw)});
+  }
+  if (!totals.length) return;
+  score = Math.max(...totals.map(x => x.score));
+  winnerIndexes = totals.filter(x => x.score === score).map(x => x.p);
+  pIdx = winnerIndexes[0];
   if (viewOnly) return;
   const curSnap = JSON.stringify(grid);
   if (gameAwarded && curSnap === lastAwardedGrid) return;
