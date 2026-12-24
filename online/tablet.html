@@ -1390,7 +1390,7 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
 }
 
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
-  if (window.klooTestModeActive || viewOnly || splashVisible) return;
+  if (window.klooTestModeActive || viewOnly || (isKlooPCBrowser() && splashVisible)) return;
   const curSnap = JSON.stringify(grid);
   if (gameAwarded && curSnap === lastAwardedGrid) return;
   gameAwarded = true;
