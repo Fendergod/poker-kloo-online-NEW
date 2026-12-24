@@ -5,7 +5,7 @@ const path = require("node:path");
 
 let mainWindow = null;
 let server = null;
-let localOrigin = "";
+        localOrigin = "http://127.0.0.1:" + address.port;
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -18,74 +18,104 @@ const mimeTypes = {
 
 // Desktop-only behavior is injected at delivery time. Current game HTML files
 // remain unchanged in the repository and in the packaged game resources.
-const desktopFullscreenScript = \`<script id="poker-kloo-desktop-fullscreen">
+const desktopFullscreenScript = String.raw\`<style id="poker-kloo-desktop-splash-style">
+html.poker-kloo-desktop #sp-fs-btn {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#sp-exit-btn {
+  position: absolute;
+  top: 2.2%;
+  right: 2.5%;
+  width: clamp(42px, 6vh, 60px);
+  height: clamp(42px, 6vh, 60px);
+  padding: 0;
+  appearance: none;
+  background: rgba(15,15,15,0.78);
+  border: 2.5px solid rgba(245,215,127,0.88);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 950;
+}
+</style>
+<script id="poker-kloo-desktop-splash-controls">
 (function () {
-  "use strict";
-  var desktop = window.PokerKlooDesktop;
-  if (!desktop || !desktop.isDesktop) return;
+  const desktop = window.PokerKlooDesktop;
+  const splash = document.getElementById("splash");
+  if (!desktop || !desktop.isDesktop || !splash) return;
 
-  function bindDesktopFullscreen() {
-    var button = document.getElementById("sp-fs-btn");
-    if (button) {
-      button.onclick = function (event) {
-        if (event) { event.preventDefault(); event.stopPropagation(); }
-        desktop.toggleFullscreen();
-      };
-    }
+  // Electron owns splash input: disable the page's legacy single-click handler.
+  document.documentElement.classList.add("poker-kloo-desktop");
+  splash.onclick = null;
+  splash.removeAttribute("onclick");
 
-    var splash = document.getElementById("splash");
-    if (!splash || splash.dataset.desktopTapBound === "1") return;
-    splash.dataset.desktopTapBound = "1";
+  // The browser fullscreen control is not used in the Windows application.
+  document.getElementById("sp-fs-btn")?.remove();
 
-    var lastTap = 0;
-    var pendingClose = null;
-    splash.addEventListener("click", function (event) {
-      var target = event.target;
-      if (target && target.closest && target.closest("#sp-fs-btn, #sp-mute, #sp-gear, #sp-yt, .sp-btn")) {
-        lastTap = 0;
-        if (pendingClose) { clearTimeout(pendingClose); pendingClose = null; }
-        return;
-      }
-
-      var rect = splash.getBoundingClientRect();
-      var x = event.clientX, y = event.clientY;
-      var inCenter = x >= rect.left + rect.width * 0.25 &&
-                     x <= rect.left + rect.width * 0.75 &&
-                     y >= rect.top + rect.height * 0.25 &&
-                     y <= rect.top + rect.height * 0.65;
-      if (!inCenter) {
-        lastTap = 0;
-        if (pendingClose) { clearTimeout(pendingClose); pendingClose = null; }
-        return;
-      }
-
+  if (!document.getElementById("sp-exit-btn")) {
+    const btn = document.createElement("button");
+    btn.id = "sp-exit-btn";
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Выход из игры");
+    btn.title = "Выход";
+    btn.innerHTML = '<svg width="62%" height="62%" viewBox="0 0 24 24" fill="none" stroke="#F5D77F" stroke-width="2.4" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg>';
+    btn.addEventListener("click", function (event) {
       event.preventDefault();
       event.stopPropagation();
-      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      desktop.exitApp();
+    });
+    splash.appendChild(btn);
+  }
 
-      var now = Date.now();
-      if (lastTap && now - lastTap <= 360) {
-        lastTap = 0;
-        if (pendingClose) { clearTimeout(pendingClose); pendingClose = null; }
+  let lastCenterTap = 0;
+  splash.addEventListener("click", function (event) {
+    if (event.target.closest("#sp-yt, #sp-mute, #sp-gear, #sp-exit-btn, .sp-btn")) {
+      lastCenterTap = 0;
+      return;
+    }
+
+    // Suppress the original handler so the first tap cannot enter the game.
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const x = event.clientX;
+    const y = event.clientY;
+    const inCenter = x >= width * 0.25 && x <= width * 0.75 &&
+                     y >= height * 0.25 && y <= height * 0.65;
+
+    if (inCenter) {
+      const now = Date.now();
+      if (now - lastCenterTap <= 360) {
+        lastCenterTap = 0;
         desktop.toggleFullscreen();
-        return;
+      } else {
+        lastCenterTap = now;
       }
+      return;
+    }
 
-      lastTap = now;
-      if (pendingClose) clearTimeout(pendingClose);
-      pendingClose = setTimeout(function () {
-        pendingClose = null;
-        lastTap = 0;
-        if (typeof window.closeSplash === "function") window.closeSplash();
-      }, 360);
-    }, true);
-  }
+    lastCenterTap = 0;
+    const hint = document.getElementById("splash-hint");
+    if (!hint) return;
+    const rect = hint.getBoundingClientRect();
+    const padding = Math.max(24, height * 0.055);
+    const inEntryBand = y >= rect.top - padding && y <= rect.bottom + padding;
+    if (!inEntryBand) return;
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bindDesktopFullscreen, { once: true });
-  } else {
-    bindDesktopFullscreen();
-  }
+    if (location.pathname.indexOf("/online/") !== -1) {
+      if (typeof window.openLobby === "function") window.openLobby();
+      else if (typeof window.closeSplash === "function") window.closeSplash();
+    } else if (typeof window.closeSplash === "function") {
+      window.closeSplash();
+    }
+  }, true);
 })();
 </script>\`;
 
@@ -159,7 +189,7 @@ function startLocalServer() {
         server.removeListener("error", onError);
         const address = server.address();
         try { fs.writeFileSync(portFile, String(address.port), "utf8"); } catch {}
-        localOrigin = \`http://127.0.0.1:\${address.port}\`;
+        localOrigin = "http://127.0.0.1:" + address.port;
         resolve(localOrigin);
       };
       server.once("error", onError);
