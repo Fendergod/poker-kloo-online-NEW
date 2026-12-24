@@ -1876,18 +1876,18 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
  const trigger=document.getElementById('settings-secret-trigger'),title=document.querySelector('#modal-settings .m-title'),settings=document.getElementById('modal-settings'),game=document.getElementById('modal-tictactoe');
  if(!trigger||!title||!settings||!game)return;
  let tapAt=0,shown=false,cells=Array(9).fill(''),human='X',computer='O',turn='X',finished=false;
- let ttVictoryAudio=null,ttVictorySoundPlayed=false;
- function ttStopVictoryMusic(){if(ttVictoryAudio){try{ttVictoryAudio.pause();ttVictoryAudio.currentTime=0;}catch(e){}ttVictoryAudio=null;}}
- function ttPlayVictoryMusic(){if(ttVictorySoundPlayed)return;ttVictorySoundPlayed=true;if(typeof getCfg==='function'&&getCfg().muted)return;ttStopVictoryMusic();try{ttVictoryAudio=new Audio('../pisa.mp3');ttVictoryAudio.loop=false;ttVictoryAudio.volume=0.8;ttVictoryAudio.play().catch(()=>{});}catch(e){ttVictoryAudio=null;}}
+ let ttVictoryAudio=null,ttVictorySoundPlayed=false,ttVictoryContext=null,ttVictoryGain=null,ttVictorySource=null;
+ function ttStopVictoryMusic(){if(ttVictoryAudio){try{ttVictoryAudio.pause();ttVictoryAudio.currentTime=0;}catch(e){}ttVictoryAudio=null;ttVictorySource=null;}}
+ function ttPlayVictoryMusic(){if(ttVictorySoundPlayed)return;ttVictorySoundPlayed=true;if(typeof getCfg==='function'&&getCfg().muted)return;try{ttVictoryAudio=new Audio('../pisa.mp3');ttVictoryAudio.loop=true;ttVictoryAudio.volume=0.8;const AC=window.AudioContext||window.webkitAudioContext;if(AC){ttVictoryContext=ttVictoryContext||new AC();ttVictoryGain=ttVictoryGain||ttVictoryContext.createGain();ttVictoryGain.gain.value=1.995;ttVictoryGain.connect(ttVictoryContext.destination);ttVictorySource=ttVictoryContext.createMediaElementSource(ttVictoryAudio);ttVictorySource.connect(ttVictoryGain);if(ttVictoryContext.state==='suspended')ttVictoryContext.resume();}ttVictoryAudio.play().catch(()=>{});}catch(e){try{if(ttVictoryAudio)ttVictoryAudio.volume=1;}catch(_){} }}
  function setSecret(on){shown=!!on;trigger.classList.toggle('visible',shown);trigger.setAttribute('aria-hidden',String(!shown));}
  function resetSecret(){tapAt=0;setSecret(false);}
  title.addEventListener('click',function(e){if(e.target.closest('button'))return;const now=Date.now();if(now-tapAt<480){tapAt=0;setSecret(!shown);}else tapAt=now;});
- trigger.addEventListener('click',function(e){e.stopPropagation();resetSecret();ttShowChoose();game.style.display='flex';game.setAttribute('aria-hidden','false');});
+ trigger.addEventListener('click',function(e){e.stopPropagation();if(typeof stopMusic==='function')stopMusic();ttStopVictoryMusic();ttVictorySoundPlayed=false;resetSecret();ttShowChoose();game.style.display='flex';game.setAttribute('aria-hidden','false');});
  const oldOpen=window.openSettings;window.openSettings=function(){resetSecret();return oldOpen.apply(this,arguments);};
  const oldClose=window.closeModal;window.closeModal=function(id){if(id==='modal-settings')resetSecret();return oldClose.apply(this,arguments);};
  const oldSplash=window.showSplash;if(typeof oldSplash==='function')window.showSplash=function(){resetSecret();return oldSplash.apply(this,arguments);};
- window.ttShowChoose=function(){ttStopVictoryMusic();ttVictorySoundPlayed=false;document.getElementById('tt-choose').classList.remove('tt-hidden');document.getElementById('tt-play').classList.add('tt-hidden');};
- window.ttExit=function(){game.style.display='none';game.setAttribute('aria-hidden','true');resetSecret();settings.style.display='flex';};
+ window.ttShowChoose=function(){document.getElementById('tt-choose').classList.remove('tt-hidden');document.getElementById('tt-play').classList.add('tt-hidden');};
+ window.ttExit=function(){ttStopVictoryMusic();ttVictorySoundPlayed=false;game.style.display='none';game.setAttribute('aria-hidden','true');resetSecret();settings.style.display='flex';if(typeof getCfg==='function'&&!getCfg().muted&&typeof playFadeMusic==='function')playFadeMusic('intro.mp3');};
  window.ttStart=function(side){human=side;computer=side==='X'?'O':'X';cells=Array(9).fill('');turn='X';finished=false;document.getElementById('tt-choose').classList.add('tt-hidden');document.getElementById('tt-play').classList.remove('tt-hidden');document.getElementById('tt-play').style.display='flex';document.getElementById('tt-result-actions').classList.add('tt-hidden');document.getElementById('tt-leave').classList.remove('tt-hidden');ttDraw();if(turn===computer)setTimeout(ttComputerMove,280);};
  const ttWinLines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  function winningLine(b){return ttWinLines.find(([a,c,d])=>b[a]&&b[a]===b[c]&&b[a]===b[d])||null;}
