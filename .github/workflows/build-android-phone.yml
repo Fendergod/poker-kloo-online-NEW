@@ -1,0 +1,86 @@
+name: Build Poker KLOO Android Phone APK
+
+on:
+  push:
+    branches:
+      - work/android-phone-only-2026-12-25
+    paths:
+      - "android-phone/**"
+      - "offline/**"
+      - "online/**"
+      - "super.png"
+      - "pisa.mp3"
+      - "icon-512.png"
+      - ".github/workflows/build-android-phone.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare bundled phone game
+        run: python android-phone/prepare_assets.py
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build debug APK
+        working-directory: android-phone
+        run: gradle --no-daemon assembleDebug
+      - name: Verify APK assets and Android controls
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          apk = Path("android-phone/app/build/outputs/apk/debug/app-debug.apk")
+          if not apk.is_file():
+              raise SystemExit("APK was not created")
+
+          required = [
+              "assets/www/super.png",
+              "assets/www/pisa.mp3",
+              "assets/www/offline/intro.mp3",
+              "assets/www/online/intro.mp3",
+          ]
+          with ZipFile(apk) as archive:
+              names = set(archive.namelist())
+              missing = [name for name in required if name not in names]
+              if missing:
+                  raise SystemExit("Missing APK assets: " + ", ".join(missing))
+
+              for page in (
+                  "assets/www/offline/mobile.html",
+                  "assets/www/online/mobile.html",
+              ):
+                  html = archive.read(page).decode("utf-8")
+                  if 'id="poker-kloo-android-splash"' not in html:
+                      raise SystemExit(f"Android splash controls missing in {page}")
+                  if "sp-exit-btn" not in html or "Android.toggleFullscreen()" not in html:
+                      raise SystemExit(f"Exit/fullscreen controls missing in {page}")
+
+          print(f"Verified APK: {apk.stat().st_size} bytes")
+          print("Verified: super.png, pisa.mp3, both intro.mp3 files, gold exit and double-tap fullscreen.")
+          PY
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Poker-KLOO-Phone
+          path: android-phone/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
