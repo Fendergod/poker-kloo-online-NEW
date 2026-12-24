@@ -1914,7 +1914,22 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
     if(typeof window.exitKlooTest==="function") window.exitKlooTest();
   });
 
-  window.showKlooTestFinished=function(){finished.style.display="flex";};
+  window.showKlooTestFinished=function(){
+    finished.style.display="flex";
+    // Тестовый результат: показываем ту же рамку, не записывая тест в настоящий список лидеров.
+    const scores=[0,1,2,3].map(i=>{
+      const el=document.getElementById("gt-"+i);
+      const n=el?Number(String(el.textContent||"").replace(/[^0-9-]/g,"")):0;
+      return Number.isFinite(n)?n:0;
+    });
+    const best=Math.max(...scores);
+    const winner=scores.findIndex(v=>v===best);
+    if(winner>=0){
+      const leaders=best>200?getLeaders().slice().sort((a,b)=>Number(b.score)-Number(a.score)):[];
+      const rank=best>200?leaders.filter(x=>Number(x.score)>=best).length+1:0;
+      showKlooWinnerAward(rank>0?"leader":"winner",winner,best,rank);
+    }
+  };
   window.onKlooTestExit=function(){
     finished.style.display="none";
     selector.style.display="none";
