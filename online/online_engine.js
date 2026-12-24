@@ -221,7 +221,7 @@ function dieSVG(v,frz,foreign){
     enterG();syncUI(st,true);dock();renderLocalVisibility();
   };
   window.restartKlooTest=function(){
-    if(!testMode||!testFinished||!testSnapshot)return;
+    if(!testMode||!testSnapshot)return;
     const n=Math.max(1,Math.min(4,Number(testPlayerCount)||1));
     testFinished=false;rolling=false;passing=false;edCell=null;slot=0;selR=-1;selC=-1;
     window.landKbdOpen=false;fieldVisible=true;
@@ -235,6 +235,9 @@ function dieSVG(v,frz,foreign){
     const seats=Array.from({length:4},(_,i)=>i<n?{uid:UID,name:players[i],away:false,ping:Date.now(),lastSeen:Date.now(),hb:1}:null);
     st=Object.assign(defSt(),{grid:seeded.map(rw=>[...rw]),players:[...players],seats,turn:0,dig:true,dice:[1,2,3,4,5],firstDice:null,frz:[false,false,false,false,false],rc:0,rEnd:0,spd:[1,1,1,1,1],diceOwner:null,turnBaseGrid:seeded.map(rw=>[...rw]),edCell:null});
     window.turnBaseGrid=seeded.map(rw=>[...rw]);hash="";lastSeenRollSeq=null;
+    const pk=document.getElementById("port-kbd-overlay");if(pk)pk.style.display="none";
+    const finished=document.getElementById("kloo-test-finished");if(finished)finished.style.display="none";
+    if(typeof refreshAll==="function")refreshAll();
     syncUI(st,true);dock();renderLocalVisibility();
   };
   window.exitKlooTest=function(){
