@@ -134,11 +134,12 @@ function dieSVG(v,frz,foreign){
     if(Array.isArray(st.turnBaseGrid))window.turnBaseGrid=st.turnBaseGrid.map(r=>r.slice());
     else window.turnBaseGrid=st.grid.map(r=>r.slice());
     edCell=st.edCell||null;
-    const wasTestRoom=testRoomMode;if(wasTestRoom){rotateRoomIdentity(true);testRoomMode=false;DB=NORMAL_DB;useRoomIdentity(false);}else{UID="u_"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("pknew_uid",UID);}catch(e){}}
+    const wasTestRoom=testRoomMode;if(wasTestRoom){rotateRoomIdentity(true);}else{UID="u_"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("pknew_uid",UID);}catch(e){}}
     slot=-1;edCell=null;savedNick="";MY_NAME="";try{if(wasTestRoom){localStorage.removeItem("pknew_test_nick");localStorage.removeItem("pknew_test_myname");}else{localStorage.removeItem("pknew_nick");localStorage.removeItem("pknew_myname");}}catch(e){}
     const d=document.getElementById("onl-dice-dock");if(d)d.style.display="none";
     if(typeof closeModal==="function")closeModal("modal-exit");if(typeof stopMusic==="function")stopMusic();if(typeof showSplash==="function")showSplash();
-    if(typeof syncUI==="function")syncUI(st,true,true);
+    if(!wasTestRoom&&typeof syncUI==="function")syncUI(st,true,true);
+    if(wasTestRoom){testRoomMode=false;DB=NORMAL_DB;useRoomIdentity(false);}
   }
   function seedTestSeat(raw,index){
     raw.grid=Array.from({length:16},(_,r)=>Array.from({length:12},(_,c)=>String(raw.grid?.[r]?.[c]??"")));
@@ -768,12 +769,13 @@ if(typeof buildUI==="function"&&!buildUI._onlSync){const _ob=buildUI;buildUI=fun
   async function forceLocalKick(){
     const wasTestRoom=testRoomMode;
     try{await mutateRoom(raw=>{const idx=(raw.seats||[]).findIndex(x=>x&&x.uid===UID);if(idx>=0)removeSeatData(raw,idx);});}catch(e){}
-    if(wasTestRoom){rotateRoomIdentity(true);testRoomMode=false;DB=NORMAL_DB;useRoomIdentity(false);}
+    if(wasTestRoom){rotateRoomIdentity(true);}
     lostSince=0;try{localStorage.removeItem("pknew_lost_ts");if(wasTestRoom){localStorage.removeItem("pknew_test_nick");localStorage.removeItem("pknew_test_myname");}else{localStorage.removeItem("pknew_nick");localStorage.removeItem("pknew_myname");}}catch(e){}
     updLostBanner(0);slot=-1;edCell=null;savedNick="";MY_NAME="";
     for(let r=0;r<16;r++)for(let c=0;c<12;c++)if(typeof grid!=="undefined")grid[r][c]="";
     if(typeof refreshAll==="function")refreshAll();const d=document.getElementById("onl-dice-dock");if(d)d.style.display="none";
     if(typeof stopMusic==="function")stopMusic();if(typeof showSplash==="function")showSplash();
+    if(wasTestRoom){testRoomMode=false;DB=NORMAL_DB;useRoomIdentity(false);}
     setTimeout(()=>alert("Вы были отключены от стола за 5 минут отсутствия!"),200);
   }
   function shiftLocalColumnsLeft(count){
