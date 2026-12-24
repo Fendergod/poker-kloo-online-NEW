@@ -1302,7 +1302,7 @@ function showKlooTestWinnerNotice(kind,winnerIndexes,score,rank){
   const l3=document.getElementById("kloo-award-line3");
   art.classList.toggle("is-leader",leader);
   img.src=leader?"winner-blue.jpg":"winner-red.jpg";
-  head.textContent=leader?("ПОЗДРАВЛЯЮ!\\n"+winnerLine):"ПОЗДРАВЛЯЮ!";
+  head.textContent=leader?("ПОЗДРАВЛЯЮ!\n"+winnerLine):"ПОЗДРАВЛЯЮ!";
   l1.textContent=leader?"ВАША ПАРТИЯ ПОПАЛА":winnerLine;
   l2.textContent=leader?"В СПИСОК ЛИДЕРОВ":("С "+Number(score)+" ОЧКАМИ!");
   l3.textContent=leader?("НА "+Number(rank)+" МЕСТО"):"";
@@ -1972,7 +1972,7 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
       const n=el?Number(String(el.textContent||"").replace(/[^0-9-]/g,"")):0;
       return Number.isFinite(n)?n:0;
     });
-    const playerCount=Math.max(1,Math.min(4,players.filter(name=>/^ТЕСТ-\\d+$/i.test(String(name||"").trim())).length||1));
+    const playerCount=Math.max(1,Math.min(4,players.filter(name=>/^ТЕСТ-\d+$/i.test(String(name||"").trim())).length||1));
     const activeScores=scores.slice(0,playerCount);
     const best=Math.max(...activeScores);
     const winners=activeScores.map((value,index)=>value===best?index:-1).filter(index=>index>=0);
