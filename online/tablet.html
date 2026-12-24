@@ -1322,7 +1322,8 @@ function showKlooWinnerAward(kind,pIdx,score,rank){
   openModal("modal-congrats");
 }
 checkLeaderboard = function(pIdx, score) {
-  if (viewOnly || splashVisible) return;
+  // Test sessions use the separate text-only congratulation notice below.
+  if (window.klooTestModeActive || viewOnly || splashVisible) return;
   const curSnap = JSON.stringify(grid);
   if (gameAwarded && curSnap === lastAwardedGrid) return;
   gameAwarded = true;
