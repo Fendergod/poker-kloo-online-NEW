@@ -627,7 +627,7 @@ html, body {
 </div>
 <div id="modal-settings" class="modal-bg">
   <div class="modal-box">
-    <div class="m-hdr"><div style="width:36px"></div><div class="m-title">НАСТРОЙКИ</div><button class="m-close" onclick="closeModal('modal-settings')">✕</button></div>
+    <div class="m-hdr"><div style="width:36px"></div><div class="m-title">НАСТРОЙКИ</div><button id="settings-secret-trigger" type="button" aria-label="Скрытая игра">?</button><button class="m-close" onclick="closeModal('modal-settings')">✕</button></div>
     <button class="m-btn" style="background:#6A1B9A" onclick="openSlots('load')">ЗАГРУЗИТЬ ИГРУ</button>
     <button id="app-mode-toggle" class="is-offline" type="button" onclick="switchAppMode(event)" aria-label="Переключить режим игры"><span class="mode-side active">ОФЛАЙН</span><span class="mode-switch"></span><span class="mode-side">ОНЛАЙН</span></button>
     <div class="t-row"><div id="lbl-light" class="t-lbl left">СВЕТЛАЯ ТЕМА</div><div id="sw-theme" class="t-sw" onclick="toggleThemeSetting()"><div class="t-knob"></div></div><div id="lbl-dark" class="t-lbl right">ТЁМНАЯ ТЕМА</div></div>
@@ -638,6 +638,25 @@ html, body {
     <button id="settings-youtube" type="button" onclick="openYouTubeFromSettings(event)" aria-label="YouTube канал автора Alex Kloo"><img src="icons/youtube-author.png" alt="YouTube канал автора Alex Kloo"></button>
   </div>
 </div>
+<div id="modal-tictactoe" class="modal-bg" aria-hidden="true">
+ <div class="tt-shell">
+  <div class="tt-title">КРЕСТИКИ-НОЛИКИ</div>
+  <div id="tt-choose" class="tt-hidden tt-choose-screen">
+   <div class="tt-subtitle">ВЫБЕРИ, ЗА КОГО ИГРАТЬ</div>
+   <div class="tt-choice-row">
+    <button class="tt-choice" type="button" aria-label="Играть за X" onclick="ttStart('X')"><span class="tt-choice-mark">X</span></button>
+    <button class="tt-choice" type="button" aria-label="Играть за O" onclick="ttStart('O')"><span class="tt-choice-mark">O</span></button>
+   </div>
+  </div>
+  <div id="tt-play" class="tt-hidden" style="width:100%;flex-direction:column;align-items:center;gap:14px">
+   <div id="tt-status" class="tt-status"></div><div id="tt-board" class="tt-board"></div>
+   <div id="tt-result-actions" class="tt-actions tt-hidden"><button class="tt-btn" onclick="ttShowChoose()">ЕЩЁ РАЗ</button><button class="tt-btn exit" onclick="ttExit()">ВЫЙТИ</button></div>
+   <button id="tt-leave" class="tt-btn exit" onclick="ttExit()">ВЫЙТИ</button>
+  </div>
+ </div>
+</div>
+
+
 <div id="modal-exit" class="modal-bg">
   <div class="modal-box" style="border-color:#00C853; max-width:480px">
     <div class="m-title">УВЕРЕН, ЧТО НАИГРАЛСЯ ?</div>
@@ -2651,6 +2670,75 @@ html:not(.ios-standalone) #splash-hint {
 #settings-youtube{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2135/736!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important}
 #settings-youtube img{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;object-fit:contain!important;object-position:center!important}
 </style>
+
+<style id="offline-tictactoe-css">
+#settings-secret-trigger{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:6px;background:#D50000;color:#fff;font:bold 18px/1 Arial,sans-serif;display:flex;visibility:hidden;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#settings-secret-trigger.visible{visibility:visible}
+#modal-settings .m-hdr{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:36px}
+#modal-settings .m-hdr .m-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 112px);margin:0;text-align:center;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#modal-settings .m-hdr #settings-secret-trigger{margin-left:auto;position:relative;z-index:1}
+#modal-settings .m-hdr .m-close{position:relative;z-index:1;flex:0 0 36px}
+
+/* Скрытая игра: оформление по согласованному золотому 3D-макету */
+#modal-tictactoe{z-index:1300;background:rgba(0,0,0,.97)}
+#modal-tictactoe .tt-shell{width:min(92vw,620px);max-height:94dvh;overflow:auto;background:radial-gradient(ellipse at 50% 42%,#100c02 0%,#050505 68%,#000 100%);border:3px solid #f5d77f;border-radius:20px;padding:clamp(16px,3vw,30px);box-shadow:0 0 10px rgba(255,213,105,.7),0 0 30px rgba(255,174,20,.24),inset 0 0 24px rgba(255,205,90,.08);display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.2vh,22px);color:#ffe7a0;text-align:center}
+.tt-title{font:900 clamp(27px,5.2vw,48px)/1.08 ImpactLocal,'Arial Narrow',sans-serif;letter-spacing:.5px;color:#ffc94b;-webkit-text-stroke:.6px #8e4d08;text-shadow:0 1px 0 #fff0a0,0 3px 0 #a75b08,0 5px 0 #633400,0 7px 2px #1b0d00,0 0 12px #ff9f00,0 0 25px rgba(255,190,35,.72)}
+.tt-subtitle{font:bold clamp(15px,3vw,21px) Georgia,serif;color:#ffe08a;text-shadow:0 0 10px rgba(255,192,45,.5)}
+.tt-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;width:100%}
+.tt-btn{min-width:145px;min-height:50px;padding:10px 22px;border:2px solid #fff0a8;border-radius:10px;background:linear-gradient(180deg,#fff0a0 0%,#e7ad32 24%,#a9680c 58%,#633900 100%);color:#1a1000;font:bold 17px Georgia,serif;box-shadow:0 4px 0 #4b2b00,0 0 18px rgba(255,191,48,.4),inset 0 1px 3px #fff7cb;cursor:pointer}
+.tt-btn.exit{background:linear-gradient(180deg,#666 0%,#292929 100%);color:#fff;border-color:#e4ca80;box-shadow:0 4px 0 #17120a,0 0 12px rgba(255,205,90,.18)}
+/* Выбор X/O: крупные золотые символы в отдельных светящихся рамках */
+.tt-choose-screen{width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,30px)}
+.tt-choice-row{display:flex;justify-content:center;align-items:center;gap:clamp(18px,4vw,42px);width:100%}
+.tt-choice{width:clamp(118px,22vw,210px);height:clamp(118px,22vw,210px);padding:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#fff1a8 0%,#d99a20 20%,#704006 52%,#e8b844 78%,#fff0a0 100%);border:3px solid #fff0a8;border-radius:18px;box-shadow:0 0 8px #fff0a0,0 0 22px rgba(255,184,30,.9),0 0 44px rgba(255,151,0,.38),inset 0 0 10px rgba(255,248,198,.7);cursor:pointer}
+.tt-choice-mark{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,232,153,.9);border-radius:11px;background:radial-gradient(ellipse at 50% 35%,#211500 0%,#080600 72%,#000 100%);font:900 clamp(78px,15vw,150px)/.9 ImpactLocal,'Arial Black',sans-serif;background-clip:padding-box;color:#ffc94b;-webkit-text-stroke:1.5px #8e4d08;text-shadow:0 1px 0 #fff0a0,0 4px 0 #a75b08,0 7px 0 #633400,0 0 12px #ff9f00,0 0 26px rgba(255,190,35,.9)}
+.tt-choice:active{transform:translateY(2px);box-shadow:0 0 8px #fff0a0,0 0 28px rgba(255,184,30,1),inset 0 0 14px rgba(255,248,198,.8)}
+@media(max-width:520px){.tt-choice{width:clamp(112px,34vw,170px);height:clamp(112px,34vw,170px)}.tt-choice-mark{font-size:clamp(76px,23vw,124px)}}
+@media(max-height:520px){.tt-choose-screen{gap:10px}.tt-choice{width:min(24vh,150px);height:min(24vh,150px)}.tt-choice-mark{font-size:min(17vh,110px)}}
+.tt-board{position:relative;width:min(72vw,58vh,620px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));border:3px solid #ffe69a;border-radius:5px;overflow:hidden;background:transparent;box-shadow:0 0 7px #fff4bd,0 0 18px #ffc02e,0 0 38px rgba(255,157,0,.58),inset 0 0 24px rgba(255,190,35,.16)}
+.tt-cell{position:relative;background:transparent;border:1.5px solid #e6a92b;display:flex;align-items:center;justify-content:center;font:900 clamp(64px,15vw,150px)/1 ImpactLocal,'Arial Black',sans-serif;cursor:pointer;min-width:0;min-height:0;padding:0;overflow:hidden;box-shadow:inset 0 0 12px rgba(255,183,24,.14),0 0 5px rgba(255,190,35,.22)}
+.tt-cell:nth-child(3n){border-right:0}
+.tt-cell:nth-child(n+7){border-bottom:0}
+.tt-cell:focus-visible{outline:3px solid #fff2ad;outline-offset:-5px}
+.tt-mark{position:relative;display:block;line-height:.9;font-weight:900;transform:translateY(-2px);background:linear-gradient(180deg,#fffde0 0%,#fff0a0 10%,#ffd34d 28%,#f5a900 48%,#a85c05 68%,#ffcf4a 82%,#fff1a8 94%,#9a5707 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.4px #ffd45b;text-shadow:0 1px 0 #fff4b2,0 3px 0 #b9780b,0 5px 0 #754000,0 7px 0 #3d2100,0 0 7px #ffb300,0 0 18px rgba(255,183,24,.95);filter:drop-shadow(0 2px 1px #4a2900) drop-shadow(0 5px 3px rgba(255,166,0,.8))}
+#tt-play:not(.tt-hidden){background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.22)),url("../super.png") center 38%/cover no-repeat;border-radius:14px;padding:12px;box-sizing:border-box;}
+.tt-win-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5}.tt-win-overlay line{stroke:#fff0a0;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffb300) drop-shadow(0 0 14px #ff8c00);stroke-dasharray:430;stroke-dashoffset:430;animation:tt-win-draw .55s ease-out forwards}@keyframes tt-win-draw{to{stroke-dashoffset:0}}\n.tt-status{min-height:26px;font:bold 17px Georgia,serif;color:#ffe7a0;text-shadow:0 0 10px rgba(255,190,35,.45)}
+.tt-hidden{display:none!important}
+@media(max-width:520px){#modal-tictactoe .tt-shell{width:94vw;max-height:96dvh;padding:14px;gap:12px}.tt-board{width:min(78vw,48vh,380px)}.tt-btn{min-width:120px}}
+@media(max-height:520px){#modal-tictactoe .tt-shell{width:min(88vw,calc(76dvh * 1.25));padding:10px;gap:8px}.tt-board{width:min(52vh,62vw,390px)}.tt-title{font-size:clamp(22px,6vh,36px)}.tt-status{min-height:20px}}
+</style>
+
+<script id="offline-tictactoe-js">
+(function(){
+ const trigger=document.getElementById('settings-secret-trigger'),title=document.querySelector('#modal-settings .m-title'),settings=document.getElementById('modal-settings'),game=document.getElementById('modal-tictactoe');
+ if(!trigger||!title||!settings||!game)return;
+ let tapAt=0,shown=false,cells=Array(9).fill(''),human='X',computer='O',turn='X',finished=false;
+ let ttVictoryAudio=null,ttVictorySoundPlayed=false,ttVictoryContext=null,ttVictoryGain=null,ttVictorySource=null;
+ function ttStopVictoryMusic(){if(ttVictoryAudio){try{ttVictoryAudio.pause();ttVictoryAudio.currentTime=0;}catch(e){} }if(ttVictorySource){try{ttVictorySource.disconnect();}catch(e){}}ttVictoryAudio=null;ttVictorySource=null;}
+ function ttPlayVictoryMusic(){if(ttVictorySoundPlayed)return;ttVictorySoundPlayed=true;if(typeof getCfg==='function'&&getCfg().muted)return;try{ttStopVictoryMusic();ttVictoryAudio=new Audio('../pisa.mp3');ttVictoryAudio.loop=false;ttVictoryAudio.currentTime=0;ttVictoryAudio.volume=0.8;const AC=window.AudioContext||window.webkitAudioContext;if(AC){ttVictoryContext=ttVictoryContext||new AC();if(!ttVictoryGain){ttVictoryGain=ttVictoryContext.createGain();ttVictoryGain.gain.value=1.995;ttVictoryGain.connect(ttVictoryContext.destination);}ttVictorySource=ttVictoryContext.createMediaElementSource(ttVictoryAudio);ttVictorySource.connect(ttVictoryGain);if(ttVictoryContext.state==='suspended')ttVictoryContext.resume();}ttVictoryAudio.play().catch(()=>{});}catch(e){try{if(ttVictoryAudio)ttVictoryAudio.volume=1;}catch(_){} }}
+ function setSecret(on){shown=!!on;trigger.classList.toggle('visible',shown);trigger.setAttribute('aria-hidden',String(!shown));}
+ function resetSecret(){tapAt=0;setSecret(false);}
+ title.addEventListener('click',function(e){if(e.target.closest('button'))return;const now=Date.now();if(now-tapAt<480){tapAt=0;setSecret(!shown);}else tapAt=now;});
+ trigger.addEventListener('click',function(e){e.stopPropagation();if(typeof stopMusic==='function')stopMusic();ttStopVictoryMusic();ttVictorySoundPlayed=false;resetSecret();ttShowChoose();game.style.display='flex';game.setAttribute('aria-hidden','false');});
+ const oldOpen=window.openSettings;window.openSettings=function(){resetSecret();return oldOpen.apply(this,arguments);};
+ const oldClose=window.closeModal;window.closeModal=function(id){if(id==='modal-settings')resetSecret();return oldClose.apply(this,arguments);};
+ const oldSplash=window.showSplash;if(typeof oldSplash==='function')window.showSplash=function(){resetSecret();return oldSplash.apply(this,arguments);};
+ window.ttShowChoose=function(){ttStopVictoryMusic();ttVictorySoundPlayed=false;document.getElementById('tt-choose').classList.remove('tt-hidden');document.getElementById('tt-play').classList.add('tt-hidden');};
+ window.ttExit=function(){ttStopVictoryMusic();ttVictorySoundPlayed=false;game.style.display='none';game.setAttribute('aria-hidden','true');resetSecret();settings.style.display='flex';if(typeof getCfg==='function'&&!getCfg().muted&&typeof playFadeMusic==='function')playFadeMusic('intro.mp3');};
+ window.ttStart=function(side){human=side;computer=side==='X'?'O':'X';cells=Array(9).fill('');turn='X';finished=false;document.getElementById('tt-choose').classList.add('tt-hidden');document.getElementById('tt-play').classList.remove('tt-hidden');document.getElementById('tt-play').style.display='flex';document.getElementById('tt-result-actions').classList.add('tt-hidden');document.getElementById('tt-leave').classList.remove('tt-hidden');ttDraw();if(turn===computer)setTimeout(ttComputerMove,280);};
+ const ttWinLines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ function winningLine(b){return ttWinLines.find(([a,c,d])=>b[a]&&b[a]===b[c]&&b[a]===b[d])||null;}
+ function winner(b){const line=winningLine(b);if(line)return b[line[0]];return b.every(Boolean)?'draw':null;}
+ function score(b,depth,maximizing){const w=winner(b);if(w==='O')return 10-depth;if(w==='X')return depth-10;if(w==='draw')return 0;let best=maximizing?-Infinity:Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]=maximizing?'O':'X';const v=score(b,depth+1,!maximizing);b[i]='';best=maximizing?Math.max(best,v):Math.min(best,v);}return best;}
+ function bestMove(){let best=-Infinity,move=-1;for(let i=0;i<9;i++)if(!cells[i]){cells[i]=computer;const v=score(cells,0,computer==='X');cells[i]='';if(v>best){best=v;move=i;}}return move;}
+ function ttDraw(){const board=document.getElementById('tt-board');board.innerHTML='';cells.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='tt-cell';b.setAttribute('aria-label','Клетка '+(i+1));if(v){const span=document.createElement('span');span.className='tt-mark';span.textContent=v;b.appendChild(span);}b.disabled=!!v||finished||turn!==human;b.addEventListener('click',()=>ttHumanMove(i));board.appendChild(b);});const line=winningLine(cells);if(line){const centers=[[50,50],[150,50],[250,50],[50,150],[150,150],[250,150],[50,250],[150,250],[250,250]];const [a,,c]=line;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 300 300');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','tt-win-overlay');const stroke=document.createElementNS('http://www.w3.org/2000/svg','line');stroke.setAttribute('x1',centers[a][0]);stroke.setAttribute('y1',centers[a][1]);stroke.setAttribute('x2',centers[c][0]);stroke.setAttribute('y2',centers[c][1]);svg.appendChild(stroke);board.appendChild(svg);}const w=winner(cells),status=document.getElementById('tt-status');if(w){finished=true;if(w!=='draw')ttPlayVictoryMusic();status.textContent=w==='draw'?'НИЧЬЯ':(w===human?'ТЫ ПОБЕДИЛ!':'ПОБЕДИЛ КОМПЬЮТЕР');document.getElementById('tt-result-actions').classList.remove('tt-hidden');document.getElementById('tt-leave').classList.add('tt-hidden');}else status.textContent=turn===human?'ТВОЙ ХОД ('+human+')':'ХОД КОМПЬЮТЕРА ('+computer+')';}
+ function ttHumanMove(i){if(finished||turn!==human||cells[i])return;cells[i]=human;turn=computer;ttDraw();if(!finished)setTimeout(ttComputerMove,320);}
+ function ttComputerMove(){if(finished)return;const i=bestMove();if(i>=0){cells[i]=computer;turn=human;}ttDraw();}
+ const oldToggleSplashMute=window.toggleSplashMute;
+ if(typeof oldToggleSplashMute==='function')window.toggleSplashMute=function(e){const result=oldToggleSplashMute.apply(this,arguments);if(typeof getCfg==='function'&&getCfg().muted)ttStopVictoryMusic();return result;};
+ resetSecret();
+})();
+</script>
 
 </body>
 </html>
