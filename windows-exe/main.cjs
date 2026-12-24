@@ -5,7 +5,7 @@ const path = require("node:path");
 
 let mainWindow = null;
 let server = null;
-        localOrigin = "http://127.0.0.1:" + address.port;
+let localOrigin = "";
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -18,7 +18,7 @@ const mimeTypes = {
 
 // Desktop-only behavior is injected at delivery time. Current game HTML files
 // remain unchanged in the repository and in the packaged game resources.
-const desktopFullscreenScript = String.raw\`<style id="poker-kloo-desktop-splash-style">
+const desktopFullscreenScript = String.raw`<style id="poker-kloo-desktop-splash-style">
 html.poker-kloo-desktop #sp-fs-btn {
   display: none !important;
   visibility: hidden !important;
@@ -48,12 +48,9 @@ html.poker-kloo-desktop #sp-fs-btn {
   const splash = document.getElementById("splash");
   if (!desktop || !desktop.isDesktop || !splash) return;
 
-  // Electron owns splash input: disable the page's legacy single-click handler.
   document.documentElement.classList.add("poker-kloo-desktop");
   splash.onclick = null;
   splash.removeAttribute("onclick");
-
-  // The browser fullscreen control is not used in the Windows application.
   document.getElementById("sp-fs-btn")?.remove();
 
   if (!document.getElementById("sp-exit-btn")) {
@@ -77,8 +74,6 @@ html.poker-kloo-desktop #sp-fs-btn {
       lastCenterTap = 0;
       return;
     }
-
-    // Suppress the original handler so the first tap cannot enter the game.
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
@@ -89,7 +84,6 @@ html.poker-kloo-desktop #sp-fs-btn {
     const y = event.clientY;
     const inCenter = x >= width * 0.25 && x <= width * 0.75 &&
                      y >= height * 0.25 && y <= height * 0.65;
-
     if (inCenter) {
       const now = Date.now();
       if (now - lastCenterTap <= 360) {
@@ -117,7 +111,7 @@ html.poker-kloo-desktop #sp-fs-btn {
     }
   }, true);
 })();
-</script>\`;
+</script>`;
 
 function startLocalServer() {
   const gameRoot = app.isPackaged ? path.join(process.resourcesPath, "game") : path.resolve(__dirname, "..");
