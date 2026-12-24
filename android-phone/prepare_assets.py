@@ -44,8 +44,13 @@ ANDROID_SPLASH_SCRIPT = r"""
   const splash = document.getElementById("splash");
   if (!splash) return;
   document.documentElement.classList.add("poker-kloo-android");
+  // The online page has inline click, touchend and pointerup handlers on the
+  // entire splash. Remove all of them; otherwise any tap (including the exit
+  // button and fullscreen double-tap) also opens the online player form.
   splash.onclick = null;
   splash.removeAttribute("onclick");
+  splash.removeAttribute("ontouchend");
+  splash.removeAttribute("onpointerup");
   document.getElementById("sp-fs-btn")?.remove();
 
   const style = document.createElement("style");
@@ -69,60 +74,78 @@ ANDROID_SPLASH_SCRIPT = r"""
 
   let lastCenterTap = 0;
   splash.addEventListener("click", function (event) {
-    if (event.target.closest("#sp-yt, #sp-mute, #sp-gear, #sp-exit-btn, .sp-btn")) {
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    const isControl = path.some(node =>
+      node && node.nodeType === 1 &&
+      (node.matches("#sp-yt, #sp-mute, #sp-gear, #sp-exit-btn, .sp-btn") ||
+       node.closest("#sp-yt, #sp-mute, #sp-gear, #sp-exit-btn, .sp-btn"))
+    );
+    if (isControl) {
       lastCenterTap = 0;
       return;
     }
+
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
 
-    const width = window.innerWidth, height = window.innerHeight;
     const x = event.clientX, y = event.clientY;
+    const hint = document.getElementById("splash-hint");
+
+    // Entry is permitted only very close to the actual rendered letters,
+    // not anywhere across the full-width hint container.
+    if (hint) {
+      const range = document.createRange();
+      range.selectNodeContents(hint);
+      const textRects = Array.from(range.getClientRects());
+      const hitHint = textRects.some(rect =>
+        x >= rect.left - 10 && x <= rect.right + 10 &&
+        y >= rect.top - 8 && y <= rect.bottom + 8
+      );
+      if (hitHint) {
+        lastCenterTap = 0;
+        if (/\/online\//.test(location.pathname) && typeof window.openLobby === "function") {
+          window.openLobby();
+          return;
+        }
+        if (typeof window.__killIntroNow === "function") window.__killIntroNow();
+        if (typeof closeSplash === "function") {
+          closeSplash();
+        } else {
+          try { if (typeof stopMusic === "function") stopMusic(); } catch (_) {}
+          try { splashVisible = false; } catch (_) {}
+          splash.style.display = "none";
+          try {
+            if (typeof getCfg === "function" && Android.setOrient) Android.setOrient(getCfg().orient);
+          } catch (_) {}
+          setTimeout(function () {
+            try {
+              const stage = document.getElementById("stage");
+              if (stage) { stage.style.display = "flex"; stage.style.visibility = "visible"; }
+            } catch (_) {}
+            try { if (typeof fitStage === "function") fitStage(); } catch (_) {}
+            try { if (typeof adjustAllNames === "function") adjustAllNames(); } catch (_) {}
+            try { window.dispatchEvent(new Event("resize")); } catch (_) {}
+          }, 180);
+        }
+        return;
+      }
+    }
+
+    // Double-tap in the central splash area toggles native immersive mode.
+    const width = window.innerWidth, height = window.innerHeight;
     const inCenter = x >= width * .25 && x <= width * .75 &&
                      y >= height * .25 && y <= height * .65;
-    if (inCenter) {
-      const now = Date.now();
-      if (now - lastCenterTap <= 360) {
-        lastCenterTap = 0;
-        Android.toggleFullscreen();
-      } else {
-        lastCenterTap = now;
-      }
+    if (!inCenter) {
+      lastCenterTap = 0;
       return;
     }
-
-    lastCenterTap = 0;
-    const hint = document.getElementById("splash-hint");
-    if (!hint) return;
-    const rect = hint.getBoundingClientRect();
-    const padding = Math.max(24, height * .055);
-    if (y < rect.top - padding || y > rect.bottom + padding) return;
-
-    // Online has its own lobby transition; offline enters the game board.
-    if (/\/online\//.test(location.pathname) && typeof window.openLobby === "function") {
-      window.openLobby();
-      return;
-    }
-    if (typeof window.__killIntroNow === "function") window.__killIntroNow();
-    if (typeof closeSplash === "function") {
-      closeSplash();
+    const now = Date.now();
+    if (now - lastCenterTap <= 360) {
+      lastCenterTap = 0;
+      Android.toggleFullscreen();
     } else {
-      try { if (typeof stopMusic === "function") stopMusic(); } catch (_) {}
-      try { splashVisible = false; } catch (_) {}
-      splash.style.display = "none";
-      try {
-        if (typeof getCfg === "function" && Android.setOrient) Android.setOrient(getCfg().orient);
-      } catch (_) {}
-      setTimeout(function () {
-        try {
-          const stage = document.getElementById("stage");
-          if (stage) { stage.style.display = "flex"; stage.style.visibility = "visible"; }
-        } catch (_) {}
-        try { if (typeof fitStage === "function") fitStage(); } catch (_) {}
-        try { if (typeof adjustAllNames === "function") adjustAllNames(); } catch (_) {}
-        try { window.dispatchEvent(new Event("resize")); } catch (_) {}
-      }, 180);
+      lastCenterTap = now;
     }
   }, true);
 })();
