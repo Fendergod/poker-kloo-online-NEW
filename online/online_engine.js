@@ -40,7 +40,7 @@
     if(Array.isArray(s.turnBaseGrid))for(let r=0;r<16;r++){const row=s.turnBaseGrid[r].slice();for(let c=k*3;c<9;c++)s.turnBaseGrid[r][c]=row[c+3]??"";for(let c=9;c<12;c++)s.turnBaseGrid[r][c]="";}
     if(s.edCell&&Number.isInteger(s.edCell.c)){if(Math.floor(s.edCell.c/3)===k)s.edCell=null;else if(Math.floor(s.edCell.c/3)>k)s.edCell.c-=3;}
     for(let i=0;i<4;i++)if(!s.seats[i])s.players[i]="ИГРОК-"+(i+1);
-    if(testRoomMode)s.testFinished=Boolean(s.seats.some(Boolean)&&s.seats.every((seat,i)=>!seat||cntF(s.grid,i)>=48));
+    if(testRoomMode){s.testRound=(Number(s.testRound)||0)+1;s.testFinished=Boolean(s.seats.some(Boolean)&&s.seats.every((seat,i)=>!seat||cntF(s.grid,i)>=48));}
     if(!s.seats.some(Boolean)){Object.assign(s,defSt());if(testRoomMode){s.dig=false;s.testFinished=false;}}
     else if(oldTurn===k){s.turn=nxtT(s,(k+3)%4);s.rc=0;s.firstDice=null;s.frz=[false,false,false,false,false];s.rEnd=0;s.edCell=null;s.turnBaseGrid=s.grid.map(r=>r.slice());}
     else if(oldTurn>k)s.turn=oldTurn-1;
@@ -155,7 +155,7 @@ function dieSVG(v,frz,foreign){
       const existing=raw.seats.findIndex(x=>x&&x.uid===UID);
       const target=existing>=0?existing:index;
       if(raw.seats[target]&&raw.seats[target].uid!==UID)return {ok:false,occupied:true};
-      if(testRoomMode&&existing<0){const first=!raw.seats.some(Boolean);seedTestSeat(raw,target);if(first)raw.turn=target;}
+      if(testRoomMode&&existing<0){const first=!raw.seats.some(Boolean);seedTestSeat(raw,target);raw.testRound=(Number(raw.testRound)||0)+1;if(first)raw.turn=target;}
       if(testRoomMode)raw.dig=false;
       raw.players[target]=name||raw.players[target]||("ИГРОК-"+(target+1));
       raw.seats[target]={uid:UID,name:raw.players[target],away:false,ping:Date.now(),lastSeen:{".sv":"timestamp"},hb:1};
