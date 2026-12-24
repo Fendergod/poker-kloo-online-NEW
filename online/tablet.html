@@ -1144,8 +1144,16 @@ function refreshAll() {
   const bGt = actP.length?Math.max(...actP.map(p=>gT[p])):0;
   for (let p=0;p<4;p++) document.getElementById(`pname-${p}`)?.classList.toggle("leader", actP.includes(p)&&gT[p]===bGt&&bGt>0);
   saveAuto();
-  if (finishTimer) clearTimeout(finishTimer);
-  if (!viewOnly && actP.length && allFin) { const mx=Math.max(...actP.map(p=>gT[p])); const winners=actP.filter(p=>gT[p]===mx); finishTimer=setTimeout(()=>checkLeaderboard(winners[0],mx,winners),2000); }
+  if (!viewOnly && actP.length && allFin) {
+    if (!finishTimer) {
+      const mx=Math.max(...actP.map(p=>gT[p]));
+      const winners=actP.filter(p=>gT[p]===mx);
+      finishTimer=setTimeout(()=>{ finishTimer=null; checkLeaderboard(winners[0],mx,winners); },2000);
+    }
+  } else if (finishTimer) {
+    clearTimeout(finishTimer);
+    finishTimer=null;
+  }
 }
 function toggleThemeQuick() { if (!viewOnly) { setCfg({theme:getCfg().theme==="dark"?"light":"dark"}); buildUI(); } }
 function toggleSoundQuick() { if (!viewOnly) { const n=!getCfg().keySound; setCfg({keySound:n}); if (n) playKeySound(true); document.querySelectorAll('.vkey[data-kind="sound"]').forEach(el=>el.innerHTML=svgIcon("sound")); } }
