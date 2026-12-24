@@ -1379,7 +1379,7 @@ checkLeaderboard = function(pIdx, score, winnerIndexes) {
     let items = getLeaders();
     const r = players.filter(n => n.trim() && !/^игрок\\s*[1-4]$/i.test(n.trim()));
     const dt = new Date().toLocaleDateString("ru-RU", {day:"2-digit", month:"2-digit", year:"2-digit"});
-    const newKey = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6));
+    const newKey = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6);
     items.push({key:newKey,title:`${r.length?r.join("-"):"Партия"} ${dt}`,score:score,grid:JSON.parse(curSnap),players:[...players]});
     items.sort((a,b)=>b.score-a.score);items=items.slice(0,10);setLeaders(items);
     rank=items.findIndex(x=>x.key===newKey)+1;
