@@ -1153,7 +1153,7 @@ function refreshAll() {
   const bGt = actP.length?Math.max(...actP.map(p=>gT[p])):0;
   for (let p=0;p<4;p++) document.getElementById(`pname-${p}`)?.classList.toggle("leader", actP.includes(p)&&gT[p]===bGt&&bGt>0);
   saveAuto();
-  if (!viewOnly && actP.length && allFin) {
+  if (!viewOnly && actP.length && allFin && selR !== 15) {
     if (!finishTimer) {
       const mx=Math.max(...actP.map(p=>gT[p]));
       const winners=actP.filter(p=>gT[p]===mx);
