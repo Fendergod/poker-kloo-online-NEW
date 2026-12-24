@@ -585,7 +585,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     if(!s)return;
     if(Date.now()-lastFrzTs<3000&&st&&Array.isArray(st.frz))s.frz=[...st.frz];
     for(let i=0;i<4;i++){if(!s.seats||!s.seats[i])s.players[i]="ИГРОК-"+(i+1);}
-    if(!(slot>=0&&slot<=3&&slot===s.turn)){if(Array.isArray(s.turnBaseGrid))window.turnBaseGrid=s.turnBaseGrid.map(r=>[...r]);if(s.edCell!==undefined)edCell=s.edCell;}const aw=s.seats.map((x,i)=>isAway(x,i)),h=JSON.stringify({g:s.grid,p:s.players,aw,t:s.turn,d:s.dice,f:s.frz,r:s.rc,dg:s.dig});if(!f&&h===hash)return;hash=h;
+    if(!(slot>=0&&slot<=3&&slot===s.turn)){if(Array.isArray(s.turnBaseGrid))window.turnBaseGrid=s.turnBaseGrid.map(r=>[...r]);if(s.edCell!==undefined)edCell=s.edCell;}const aw=s.seats.map((x,i)=>isAway(x,i)),h=JSON.stringify({g:s.grid,p:s.players,aw,t:s.turn,d:s.dice,f:s.frz,r:s.rc,dg:s.dig,tf:s.testFinished,tr:s.testRound});if(!f&&h===hash)return;hash=h;
     for(let r=0;r<16;r++)for(let c=0;c<12;c++){if(!forceGrid&&slot>=0&&slot<=3&&slot===s.turn&&Math.floor(c/3)===slot)continue;grid[r][c]=s.grid[r][c]||"";}
     for(let i=0;i<4;i++){players[i]=s.players[i]||("ИГРОК-"+(i+1));const disp=aw[i]?"ОТОШЁЛ":players[i],inp=document.getElementById("pname-"+i);if(inp&&inp.value!==disp){inp.value=disp;if(typeof adjustPlayerFont==="function")adjustPlayerFont(inp);}}
     if(typeof refreshAll==="function")refreshAll();lockNames();
