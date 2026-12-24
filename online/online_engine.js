@@ -112,9 +112,21 @@ function dieSVG(v,frz,foreign){
   window.leaveSeat = leaveSeat;
   async function leaveSeat(){
     if(testMode){showGameNotice("В тестовом режиме используйте кнопку ВЫХОД после завершения теста.");return;}
-    if(st&&slot>=0&&slot<=3){
-      try{await mutateRoom(raw=>{const idx=(raw.seats||[]).findIndex(x=>x&&x.uid===UID);if(idx<0)return false;removeSeatData(raw,idx);});}catch(err){alert(err.message||"Не удалось покинуть стол");return;}
-    }
+    let leaveTx;
+    try{
+      leaveTx=await mutateRoom(raw=>{
+        const idx=(raw.seats||[]).findIndex(x=>x&&x.uid===UID);
+        if(idx<0)return false;
+        removeSeatData(raw,idx);
+        return true;
+      });
+      if(!leaveTx.ok)throw new Error("Не удалось найти вашу запись за столом. Очки не удалены; обновите стол и попробуйте ещё раз.");
+    }catch(err){alert(err.message||"Не удалось покинуть стол");return;}
+    st=Object.assign(defSt(),leaveTx.state);
+    if(Array.isArray(st.turnBaseGrid))window.turnBaseGrid=st.turnBaseGrid.map(r=>r.slice());
+    else window.turnBaseGrid=st.grid.map(r=>r.slice());
+    edCell=st.edCell||null;
+    if(typeof syncUI==="function")syncUI(st,true,true);
     UID="u_"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("pknew_uid",UID);}catch(e){}
     slot=-1;edCell=null;savedNick="";MY_NAME="";try{localStorage.removeItem("pknew_nick");localStorage.removeItem("pknew_myname");}catch(e){}
     const d=document.getElementById("onl-dice-dock");if(d)d.style.display="none";
