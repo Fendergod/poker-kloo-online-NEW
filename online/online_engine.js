@@ -126,11 +126,11 @@ function dieSVG(v,frz,foreign){
     if(Array.isArray(st.turnBaseGrid))window.turnBaseGrid=st.turnBaseGrid.map(r=>r.slice());
     else window.turnBaseGrid=st.grid.map(r=>r.slice());
     edCell=st.edCell||null;
-    if(typeof syncUI==="function")syncUI(st,true,true);
     UID="u_"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("pknew_uid",UID);}catch(e){}
     slot=-1;edCell=null;savedNick="";MY_NAME="";try{localStorage.removeItem("pknew_nick");localStorage.removeItem("pknew_myname");}catch(e){}
     const d=document.getElementById("onl-dice-dock");if(d)d.style.display="none";
     if(typeof closeModal==="function")closeModal("modal-exit");if(typeof stopMusic==="function")stopMusic();if(typeof showSplash==="function")showSplash();
+    if(typeof syncUI==="function")syncUI(st,true,true);
   }
   async function claimSeat(index,name){
     for(let attempt=0;attempt<5;attempt++){
