@@ -1411,6 +1411,20 @@ function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
   // score is mx from refreshAll: the already-calculated game total for the winner.
   if (window.klooTestModeActive || viewOnly || (isKlooPCBrowser() && splashVisible)) return;
+  // On non-PC devices, use the displayed game totals as the sole score source.
+  // Keep the PC winner flow unchanged.
+  if (!isKlooPCBrowser()) {
+    const totals = [];
+    for (let p = 0; p < 4; p++) {
+      const cell = document.getElementById(`gt-${p}`);
+      const raw = cell ? String(cell.textContent || "").trim() : "";
+      if (raw !== "" && Number.isFinite(Number(raw))) totals.push({p, score:Number(raw)});
+    }
+    if (!totals.length) return;
+    score = Math.max(...totals.map(x => x.score));
+    winnerIndexes = totals.filter(x => x.score === score).map(x => x.p);
+    pIdx = winnerIndexes[0];
+  }
   const curSnap = JSON.stringify(grid);
   if (gameAwarded && curSnap === lastAwardedGrid) return;
   gameAwarded = true;
