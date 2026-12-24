@@ -1346,7 +1346,7 @@ checkLeaderboard = function(pIdx, score, winnerIndexes) {
   setLeaders(items);
 
   const rank = items.findIndex(x => x.key === newKey) + 1;
-  showKlooDeviceWinnerNotice(Number(score)>200?"leader":"winner",pIdx,score,rank,winnerIndexes);
+  showKlooDeviceWinnerNotice(Number(score)>200&&rank>0?"leader":"winner",pIdx,score,rank,winnerIndexes);
   try { const f = new Audio("fanfare.mp3"); f.volume = 0.8; f.play().catch(()=>{}); } catch(e) {}
 };
 
