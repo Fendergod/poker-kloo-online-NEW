@@ -727,6 +727,7 @@ function closeSplash() {
   try{stopMusic();}catch(e){}
   try{if(window.Android&&Android.setOrient)Android.setOrient(getCfg().orient);}catch(e){}
   setTimeout(()=>{try{fitStage();}catch(e){}},150);
+  setTimeout(()=>{try{window.__pokerShowBootDiag&&window.__pokerShowBootDiag();}catch(e){}},350);
 }
 function showSplash() {
   splashVisible = true;
@@ -1182,6 +1183,27 @@ window.onAndroidBack = function() {
   for (const id of ["modal-savename","modal-slots","modal-leaders","modal-settings","modal-exit","modal-congrats"]) if (document.getElementById(id).style.display==="flex") return closeModal(id);
   if (viewOnly) return exitLeaderView(); if (!splashVisible) openExitMenu();
 };
+
+/* Временная диагностика чёрного экрана на телефонах. */
+window.__pokerBootErrors = [];
+window.addEventListener("error", function(e) {
+  window.__pokerBootErrors.push((e.message || "Script error") + (e.filename ? " @ " + e.filename.split("/").pop() : "") + (e.lineno ? ":" + e.lineno : ""));
+});
+window.addEventListener("unhandledrejection", function(e) {
+  const r=e.reason; window.__pokerBootErrors.push("Promise: "+(r&&r.message?r.message:String(r)));
+});
+window.__pokerShowBootDiag = function() {
+  const st=document.getElementById("stage"), cs=st?getComputedStyle(st):null, rect=st?st.getBoundingClientRect():null;
+  let lines=window.__pokerBootErrors.length?window.__pokerBootErrors.slice(0,4).join("\n"):"Ошибок JavaScript не зарегистрировано";
+  lines+="\nЭлементы поля: "+(st?st.children.length:"stage отсутствует");
+  lines+="\nРазмер stage: "+(rect?Math.round(rect.width)+"×"+Math.round(rect.height):"нет");
+  lines+="\nОтображение: "+(cs?cs.display+" / "+cs.visibility+" / opacity "+cs.opacity:"нет");
+  let box=document.getElementById("poker-boot-diagnostic");
+  if(!box){box=document.createElement("pre");box.id="poker-boot-diagnostic";box.style.cssText="position:fixed;z-index:20000;left:6px;right:6px;top:6px;max-height:42vh;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#260000;color:#fff;border:2px solid #ff5252;border-radius:8px;padding:10px;font:12px/1.4 monospace;";document.body.appendChild(box);}
+  box.textContent="ДИАГНОСТИКА ЗАПУСКА\n"+lines;box.style.display="block";
+  setTimeout(function(){if(box)box.style.display="none";},20000);
+};
+
 loadAuto(); const initO = getCfg().orient; if (window.Android && Android.setOrient) Android.setOrient(initO); applySplashLayout(initO); buildUI(); updateSplashUI(); playFadeMusic("intro.mp3");
 
 // Android WebView иногда не перерисовывает SVG заставки при первом построении DOM.
