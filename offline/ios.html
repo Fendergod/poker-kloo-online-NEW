@@ -1130,13 +1130,6 @@ function moveSel(dr, dc) { if (!viewOnly) { playKeySound(false); if (selR<0||sel
 function getInt(r,c) { const v=parseInt(grid[r][c],10); return isNaN(v)?0:v; }
 function hasAny(c,rows) { return rows.some(r=>grid[r][c].trim()!==""&&grid[r][c].trim()!=="-"); }
 function refreshAll() {
-  // Перезапускаем отсчёт завершения только при реальном изменении игровых данных.
-  // Выбор ячейки и обычные перерисовки таблицы таймер не сбрасывают.
-  const currentGridSnapshot = JSON.stringify(grid);
-  if (currentGridSnapshot !== finishGridSnapshot) {
-    finishGridSnapshot = currentGridSnapshot;
-    if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
-  }
   const isPort = getCfg().orient==="portrait";
   for (let r=0;r<16;r++) for (let c=0;c<12;c++) {
     if (isPort && c%3!==portRound) continue;
@@ -1161,7 +1154,7 @@ function refreshAll() {
   const bGt = actP.length?Math.max(...actP.map(p=>gT[p])):0;
   for (let p=0;p<4;p++) document.getElementById(`pname-${p}`)?.classList.toggle("leader", actP.includes(p)&&gT[p]===bGt&&bGt>0);
   saveAuto();
-  if (!viewOnly && actP.length && allFin && selR !== 15) {
+  if (!viewOnly && actP.length && allFin) {
     if (!finishTimer) {
       const mx=Math.max(...actP.map(p=>gT[p]));
       const winners=actP.filter(p=>gT[p]===mx);
@@ -1392,9 +1385,7 @@ function showKlooDeviceWinnerNotice(kind,pIdx,score,rank,winnerIndexes){
 }
 
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
-  if (viewOnly) return;
-  // Take the award score from the visible GAME_TOTAL cells, as in tablet.html,
-  // so the congratulations frame always uses the same total the player sees.
+  // Use the displayed final totals for every player; ties remain joint winners.
   const totals = [];
   for (let p = 0; p < 4; p++) {
     const cell = document.getElementById(`gt-${p}`);
@@ -1405,21 +1396,9 @@ checkLeaderboard = function(pIdx, score, winnerIndexes) {
   score = Math.max(...totals.map(x => x.score));
   winnerIndexes = totals.filter(x => x.score === score).map(x => x.p);
   pIdx = winnerIndexes[0];
+  if (viewOnly) return;
   const curSnap = JSON.stringify(grid);
   if (gameAwarded && curSnap === lastAwardedGrid) return;
-
-  // Re-read the displayed game totals immediately before recording and showing the award.
-  const finalTotals = [];
-  for (let p = 0; p < 4; p++) {
-    const cell = document.getElementById(`gt-${p}`);
-    const raw = cell ? String(cell.textContent || "").trim() : "";
-    if (raw !== "" && Number.isFinite(Number(raw))) finalTotals.push({p, score:Number(raw)});
-  }
-  if (!finalTotals.length) return;
-  score = Math.max(...finalTotals.map(x => x.score));
-  winnerIndexes = finalTotals.filter(x => x.score === score).map(x => x.p);
-  pIdx = winnerIndexes[0];
-
   gameAwarded = true;
   lastAwardedGrid = curSnap;
   saveAuto();
@@ -1427,15 +1406,23 @@ checkLeaderboard = function(pIdx, score, winnerIndexes) {
   let rank = 0;
   if (Number(score) > 200) {
     let items = getLeaders();
-    const r = players.filter(n => n.trim() && !/^игрок\\s*[1-4]$/i.test(n.trim()));
+    const r = players.filter(n => n.trim() && !/^игрок\s*[1-4]$/i.test(n.trim()));
     const dt = new Date().toLocaleDateString("ru-RU", {day:"2-digit", month:"2-digit", year:"2-digit"});
     const newKey = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6);
-    items.push({key:newKey,title:`${r.length?r.join("-"):"Партия"} ${dt}`,score:score,grid:JSON.parse(curSnap),players:[...players]});
-    items.sort((a,b)=>b.score-a.score);items=items.slice(0,10);setLeaders(items);
-    rank=items.findIndex(x=>x.key===newKey)+1;
+    items.push({
+      key: newKey,
+      title: `${r.length ? r.join("-") : "Партия"} ${dt}`,
+      score: score,
+      grid: JSON.parse(curSnap),
+      players: [...players]
+    });
+    items.sort((a, b) => b.score - a.score);
+    items = items.slice(0, 10);
+    setLeaders(items);
+    rank = items.findIndex(x => x.key === newKey) + 1;
   }
-  showKlooDeviceWinnerNotice(rank>0?"leader":"winner",pIdx,score,rank,winnerIndexes);
-  try { const f=new Audio("fanfare.mp3");f.volume=0.8;f.play().catch(()=>{}); } catch(e) {}
+  showKlooDeviceWinnerNotice(rank > 0 ? "leader" : "winner",pIdx,score,rank,winnerIndexes);
+  try { const f = new Audio("fanfare.mp3"); f.volume = 0.8; f.play().catch(()=>{}); } catch(e) {}
 };
 
 const _origResetAll = (typeof resetAll === 'function') ? resetAll : resetGame;
