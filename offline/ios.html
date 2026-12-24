@@ -1219,7 +1219,13 @@ function checkLeaderboard(pIdx,score) {
   const rank=items.findIndex(x=>x.key===sessionId)+1;
   if (rank>0) { document.getElementById("congrats-text").innerHTML=`ВАША ПАРТИЯ ПОПАЛА<br>В СПИСОК ЛИДЕРОВ<br>НА ${rank} МЕСТО`; openModal("modal-congrats"); try{const f=new Audio("fanfare.mp3");f.volume=0.95;f.play().catch(()=>{});}catch(e){} }
 }
-function closeCongrats() { closeModal("modal-congrats"); }
+function closeCongrats() {
+  closeModal("modal-congrats");
+  if (finishTimer) clearTimeout(finishTimer);
+  gameAwarded = false;
+  lastAwardedGrid = "";
+  resetGame();
+}
 function openLeaders() {
   const box=document.getElementById("leader-list"); box.innerHTML=""; const items=getLeaders(), md=["🥇","🥈","🥉"];
   for (let i=0;i<10;i++) {
@@ -1354,6 +1360,11 @@ function showKlooDeviceWinnerNotice(kind,pIdx,score,rank,winnerIndexes){
 }
 
 checkLeaderboard = function(pIdx, score, winnerIndexes) {
+  const scoreCell = document.getElementById(`gt-${pIdx}`);
+  const scoreText = scoreCell ? String(scoreCell.textContent || "").trim() : "";
+  const totalScore = scoreText === "" ? NaN : Number(scoreText);
+  if (!Number.isFinite(totalScore)) return;
+  score = totalScore;
   if (viewOnly) return;
   const curSnap = JSON.stringify(grid);
   if (gameAwarded && curSnap === lastAwardedGrid) return;
