@@ -223,7 +223,7 @@ function dieSVG(v,frz,foreign){
     lobbyTimer=setInterval(async()=>{if(m.style.display==="none"){clearInterval(lobbyTimer);lobbyTimer=null;return;}let sn=await getR();if(sn&&hasExpiredSeat(sn)){await cleanupExpiredSeats();sn=await getR()||sn;}if(sn)renderRows(sn);},1500);
   }
   window.openLobby=openLobby;
-  window.openTestLobby=function(){if(slot!==-1&&!testRoomMode){showGameNotice("Сначала покиньте обычный онлайн-стол.");return;}if(typeof closeModal==="function")closeModal("modal-settings");return openLobby("test");};
+  window.openTestLobby=function(){if(slot!==-1){showGameNotice("Сначала покиньте текущий стол.");return;}if(typeof closeModal==="function")closeModal("modal-settings");return openLobby("test");};
 
   function lockNames(){
     document.querySelectorAll(".p-name").forEach(el=>{el.readOnly=true;el.disabled=true;el.tabIndex=-1;el.style.pointerEvents="none";el.style.cursor="default";});
@@ -455,9 +455,12 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
     window.resetGame=async function(){
       if(testMode){showGameNotice("В тестовом режиме сброс недоступен. Завершите тест или выйдите.");return false;}
       if(testRoomMode){
+        if(slot<0||slot>3||st?.seats?.[slot]?.uid!==UID){showGameNotice("Очистить тестовый стол могут только игроки за столом.");return false;}
+        await flushTestRoomWrite();
         _rst.apply(this,arguments);
         try{
           const tx=await mutateRoom(raw=>{
+            if(raw.seats?.[slot]?.uid!==UID)return false;
             raw.grid=Array.from({length:16},()=>Array(12).fill(""));
             for(let i=0;i<4;i++)if(raw.seats?.[i])seedTestSeat(raw,i);
             raw.turn=(raw.seats||[]).findIndex(Boolean);if(raw.turn<0)raw.turn=0;
@@ -669,7 +672,7 @@ function dock(){const _isP0=document.getElementById("stage")?.classList.contains
   }
   setTimeout(()=>{mountSw();
     if(typeof selectCell==="function"){const _s=selectCell;selectCell=function(r,c){if(st&&(slot===99||Math.floor(c/3)!==slot||slot!==st.turn))return;if(st&&window.turnBaseGrid&&window.turnBaseGrid[r]&&window.turnBaseGrid[r][c]&&window.turnBaseGrid[r][c].trim()!==""&&!(testMode&&r===15))return;return _s.apply(this,arguments);};}
-    if(typeof inputChar==="function"){const _ic=inputChar;inputChar=function(){const r=selR,c=selC,prev=(r>=0&&c>=0)?(grid[r][c]||""):"",res=_ic.apply(this,arguments);if(st&&slot>=0&&slot<=3&&r>=0&&c>=0&&Math.floor(c/3)===slot&&slot===st.turn){const v=(grid[r][c]||"").trim();if(testRoomMode){if(r<14&&v!==prev){grid[r][c]=prev;if(typeof refreshAll==="function")refreshAll();}else if(r>=14&&r<=15)scheduleTestRoomWrite();return res;}if(v&&st.dig&&!isAllowedVal(r,c,v,true)){grid[r][c]=prev;if(typeof refreshAll==="function")refreshAll();return res;}if(v&&v!=="-"){if(!window.turnBaseGrid)window.turnBaseGrid=grid.map((rw,ri)=>rw.map((vl,ci)=>(ri===r&&ci===c)?prev:vl));for(let rr=0;rr<16;rr++){for(let cc=slot*3;cc<slot*3+3;cc++){if((rr!==r||cc!==c)&&(!window.turnBaseGrid[rr]||window.turnBaseGrid[rr][cc].trim()===""))grid[rr][cc]="";}}edCell={r,c};if(typeof refreshAll==="function")refreshAll();}}return res;};}
+    if(typeof inputChar==="function"){const _ic=inputChar;inputChar=function(){if(testRoomMode&&(!st||slot<0||slot>3||slot!==st.turn||selR<14||selR>15||selC<slot*3||selC>=slot*3+3))return;const r=selR,c=selC,prev=(r>=0&&c>=0)?(grid[r][c]||""):"",res=_ic.apply(this,arguments);if(st&&slot>=0&&slot<=3&&r>=0&&c>=0&&Math.floor(c/3)===slot&&slot===st.turn){const v=(grid[r][c]||"").trim();if(testRoomMode){if(r<14&&v!==prev){grid[r][c]=prev;if(typeof refreshAll==="function")refreshAll();}else if(r>=14&&r<=15)scheduleTestRoomWrite();return res;}if(v&&st.dig&&!isAllowedVal(r,c,v,true)){grid[r][c]=prev;if(typeof refreshAll==="function")refreshAll();return res;}if(v&&v!=="-"){if(!window.turnBaseGrid)window.turnBaseGrid=grid.map((rw,ri)=>rw.map((vl,ci)=>(ri===r&&ci===c)?prev:vl));for(let rr=0;rr<16;rr++){for(let cc=slot*3;cc<slot*3+3;cc++){if((rr!==r||cc!==c)&&(!window.turnBaseGrid[rr]||window.turnBaseGrid[rr][cc].trim()===""))grid[rr][cc]="";}}edCell={r,c};if(typeof refreshAll==="function")refreshAll();}}return res;};}
     if(typeof backspace==="function"){const _bk=backspace;backspace=function(){const r=selR,c=selC,res=_bk.apply(this,arguments);if(testRoomMode){scheduleTestRoomWrite();return res;}if(st&&slot>=0&&slot<=3&&r>=0&&c>=0){if(!(grid[r][c]||"").trim()&&edCell&&edCell.r===r&&edCell.c===c)edCell=null;if(typeof refreshAll==="function")refreshAll();}return res;};}
     if(typeof sanitizeCell==="function"){const _z=sanitizeCell;sanitizeCell=function(r,c){_z.apply(this,arguments);if(testRoomMode){scheduleTestRoomWrite();return;}if(!st||slot<0||slot>3||Math.floor(c/3)!==slot||slot!==st.turn)return;const v=(grid[r][c]||"").trim();if(!v){if(edCell&&edCell.r===r&&edCell.c===c)edCell=null;return;}if(st.dig&&!isAllowedVal(r,c,v,false)){grid[r][c]="";if(edCell&&edCell.r===r&&edCell.c===c)edCell=null;if(typeof refreshAll==="function")refreshAll();return;}if(!window.turnBaseGrid)window.turnBaseGrid=grid.map((rw,ri)=>rw.map((vl,ci)=>(ri===r&&ci===c)?"":vl));for(let rr=0;rr<16;rr++){for(let cc=slot*3;cc<slot*3+3;cc++){if((rr!==r||cc!==c)&&(!window.turnBaseGrid[rr]||window.turnBaseGrid[rr][cc].trim()===""))grid[rr][cc]="";}}edCell={r,c};if(typeof refreshAll==="function")refreshAll();setTimeout(()=>{const isP=document.getElementById("stage")?.classList.contains("port");if(!isP){window.landKbdOpen=false;if(typeof selR!=="undefined"){selR=-1;selC=-1;}}dock();},160);};}
   },450);
