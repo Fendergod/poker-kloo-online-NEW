@@ -1350,6 +1350,18 @@ function showKlooDeviceWinnerNotice(kind,pIdx,score,rank,winnerIndexes){
   if(kind==="leader")body.innerHTML="С "+Number(score)+" ОЧКАМИ!<br><br>ВАША ПАРТИЯ ПОПАЛА<br>В СПИСОК ЛИДЕРОВ<br>НА "+Number(rank)+" МЕСТО";
   else body.innerHTML="С "+Number(score)+" ОЧКАМИ!";
   openModal("modal-congrats");
+  requestAnimationFrame(()=>{
+    const frame=winners.closest(".kloo-award-text-frame");
+    const title=document.querySelector("#modal-congrats .kloo-award-text-title");
+    winners.style.fontSize="";body.style.fontSize="";if(title)title.style.fontSize="";
+    let ws=parseFloat(getComputedStyle(winners).fontSize)||18;
+    let bs=parseFloat(getComputedStyle(body).fontSize)||17;
+    let ts=title?(parseFloat(getComputedStyle(title).fontSize)||22):22;
+    while(frame&&frame.scrollHeight>frame.clientHeight+1&&ws>9){
+      ws=Math.max(9,ws-1);bs=Math.max(9,bs-1);ts=Math.max(11,ts-1);
+      winners.style.fontSize=ws+"px";body.style.fontSize=bs+"px";if(title)title.style.fontSize=ts+"px";
+    }
+  });
   return true;
 }
 function showKlooWinnerAward(kind,pIdx,score,rank,winnerIndexes){
