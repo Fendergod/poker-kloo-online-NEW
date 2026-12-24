@@ -857,7 +857,7 @@ function adjustAllNames() {
 }
 
 function fitStage() {
-  const W = window.innerWidth, H = window.innerHeight, isPort = (getCfg().orient === "portrait");
+  const rootEl = document.getElementById('root'); const W = (rootEl && rootEl.clientWidth) ? rootEl.clientWidth : window.innerWidth, H = (rootEl && rootEl.clientHeight) ? rootEl.clientHeight : window.innerHeight, isPort = (getCfg().orient === "portrait");
   const st = document.getElementById("stage");
   st.style.width = W + "px"; st.style.height = H + "px";
   const rowH = H / 23, cellFs = Math.max(14, Math.floor(rowH * 0.86));
@@ -1012,7 +1012,7 @@ function adjustAllNames() {
 }
 
 function fitStage() {
-  const W = window.innerWidth, H = window.innerHeight, isPort = (getCfg().orient === "portrait");
+  const rootEl = document.getElementById('root'); const W = (rootEl && rootEl.clientWidth) ? rootEl.clientWidth : window.innerWidth, H = (rootEl && rootEl.clientHeight) ? rootEl.clientHeight : window.innerHeight, isPort = (getCfg().orient === "portrait");
   const st = document.getElementById("stage");
   st.style.width = W + "px"; st.style.height = H + "px";
   const rowH = H / 23, cellFs = Math.max(14, Math.floor(rowH * 0.86));
