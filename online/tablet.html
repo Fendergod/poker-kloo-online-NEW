@@ -573,7 +573,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 .kloo-award-line1{top:57%;font-size:clamp(12px,3vw,27px)}
 .kloo-award-line2{top:69%;font-size:clamp(11px,2.7vw,24px)}
 .kloo-award-line3{top:84%;font-size:clamp(13px,3.2vw,29px);color:#ffe68a}
-.kloo-award-art.is-leader .kloo-award-head{top:33%;font-size:clamp(9px,2.25vw,21px)}
+.kloo-award-art.is-leader .kloo-award-head{top:29%;font-size:clamp(9px,2.25vw,21px);line-height:1.02;white-space:pre-line}
 .kloo-award-art.is-leader .kloo-award-line1{top:59%;font-size:clamp(11px,2.7vw,24px)}
 .kloo-award-art.is-leader .kloo-award-line2{top:69%;font-size:clamp(11px,2.7vw,24px)}
 .kloo-award-art.is-leader .kloo-award-line3{top:85%;font-size:clamp(13px,3.2vw,28px)}
@@ -1292,18 +1292,33 @@ saveAuto = function() {
 
 function showKlooTestWinnerNotice(kind,winnerIndexes,score,rank){
   const names=winnerIndexes.map(i=>String(players[i]||("ИГРОК-"+(i+1))).trim()||("ИГРОК-"+(i+1)));
-  const safeNames=names.map(name=>name.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])));
-  const winnerLine=(safeNames.length>1?"ПОБЕДИЛИ ":"ПОБЕДИЛ ")+safeNames.join(" И ")+"!";
-  const winners=document.getElementById("kloo-test-congrats-winners");
-  const text=document.getElementById("kloo-test-congrats-text");
-  if(kind==="leader"){
-    winners.textContent=winnerLine;
-    text.innerHTML="ВАША ПАРТИЯ ПОПАЛА<br>В СПИСОК ЛИДЕРОВ<br>НА "+Number(rank)+" МЕСТО";
-  }else{
-    winners.textContent="";
-    text.innerHTML=winnerLine+"<br>С "+Number(score)+" ОЧКАМИ!";
-  }
-  openModal("modal-kloo-test-congrats");
+  const winnerLine=(names.length>1?"ПОБЕДИЛИ ":"ПОБЕДИЛ ")+names.join(" И ")+"!";
+  const leader=kind==="leader";
+  const art=document.getElementById("kloo-award-art");
+  const img=document.getElementById("kloo-award-image");
+  const head=document.getElementById("kloo-award-head");
+  const l1=document.getElementById("kloo-award-line1");
+  const l2=document.getElementById("kloo-award-line2");
+  const l3=document.getElementById("kloo-award-line3");
+  art.classList.toggle("is-leader",leader);
+  img.src=leader?"winner-blue.jpg":"winner-red.jpg";
+  head.textContent=leader?("ПОЗДРАВЛЯЮ!\\n"+winnerLine):"ПОЗДРАВЛЯЮ!";
+  l1.textContent=leader?"ВАША ПАРТИЯ ПОПАЛА":winnerLine;
+  l2.textContent=leader?"В СПИСОК ЛИДЕРОВ":("С "+Number(score)+" ОЧКАМИ!");
+  l3.textContent=leader?("НА "+Number(rank)+" МЕСТО"):"";
+  l3.style.display=leader?"block":"none";
+  [head,l1,l2,l3].forEach(el=>{el.style.fontSize="";el.style.whiteSpace="nowrap";});
+  if(leader) head.style.whiteSpace="pre-line";
+  requestAnimationFrame(()=>{
+    [head,l1,l2,l3].forEach(el=>{
+      if(!el.textContent)return;
+      const max=parseFloat(getComputedStyle(el).fontSize)||20;
+      let size=max;
+      el.style.fontSize=size+"px";
+      while(el.scrollWidth>el.clientWidth&&size>6){size-=1;el.style.fontSize=size+"px";}
+    });
+  });
+  openModal("modal-congrats");
 }
 
 function showKlooWinnerAward(kind,pIdx,score,rank){
@@ -1957,7 +1972,7 @@ html, body, #splash, #root, #stage { width: 100vw !important; height: 100dvh !im
       const n=el?Number(String(el.textContent||"").replace(/[^0-9-]/g,"")):0;
       return Number.isFinite(n)?n:0;
     });
-    const playerCount=Math.max(1,Math.min(4,Number(testPlayerCount)||4));
+    const playerCount=Math.max(1,Math.min(4,players.filter(name=>/^ТЕСТ-\\d+$/i.test(String(name||"").trim())).length||1));
     const activeScores=scores.slice(0,playerCount);
     const best=Math.max(...activeScores);
     const winners=activeScores.map((value,index)=>value===best?index:-1).filter(index=>index>=0);
