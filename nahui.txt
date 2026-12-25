@@ -1,0 +1,351 @@
+
+============================================================
+ПОИСК: removeOrientToggleCompletely
+
+--- Найдено ---
+w.Android.setOrient === "function") {
+    const _origAndroidOrient = window.Android.setOrient.bind(window.Android);
+    window.Android.setOrient = function() { return _origAndroidOrient("portrait"); };
+    _origAndroidOrient("portrait");
+  }
+
+  // Б. Физически удаляем строку с тумблером ориентации ("ГОРИЗОНТ / ВЕРТИКАЛЬНАЯ") из Настроек
+  function removeOrientToggleCompletely() {
+    const sw = document.getElementById("sw-orient");
+    if (sw) {
+      const row = sw.closest(".t-row");
+      if (row) row.remove();
+    }
+    const box = document.querySelector("#modal-settings .modal-box");
+    if (box) {
+      box.querySelectorAll(".t-row").forEach(function(r) {
+        if (/ГОРИЗОНТ|ВЕРТИКАЛ|ШИРИН|ВЫСОТ/i.test(r.textContent)) r.remove();
+      });
+    }
+  }
+  removeOrientToggleCompletely();
+
+  if (typeof syncSettingsUI === "function") {
+    const _origSync = syncSettingsUI;
+    syncSettingsUI = function() {
+      removeOrientToggleCompletely();
+      try { _origSync.apply(this, argument
+
+--- Найдено ---
+Id("sw-orient");
+    if (sw) {
+      const row = sw.closest(".t-row");
+      if (row) row.remove();
+    }
+    const box = document.querySelector("#modal-settings .modal-box");
+    if (box) {
+      box.querySelectorAll(".t-row").forEach(function(r) {
+        if (/ГОРИЗОНТ|ВЕРТИКАЛ|ШИРИН|ВЫСОТ/i.test(r.textContent)) r.remove();
+      });
+    }
+  }
+  removeOrientToggleCompletely();
+
+  if (typeof syncSettingsUI === "function") {
+    const _origSync = syncSettingsUI;
+    syncSettingsUI = function() {
+      removeOrientToggleCompletely();
+      try { _origSync.apply(this, arguments); } catch (e) {}
+    };
+  }
+
+  const st = document.getElementById("stage");
+  if (st && st.classList.contains("land") && typeof buildUI === "function") {
+    buildUI();
+  }
+
+  // В. Однострочное форматирование мест 4-10 в Таблице лидеров
+  function flattenLbRowsAfterTop3() {
+    const rows = document.querySelectorAll("#modal-leaders .lb-row");
+    rows.forEach(function(row, idx) {
+      if (idx >= 3) {
+        row
+
+--- Найдено ---
+ings .modal-box");
+    if (box) {
+      box.querySelectorAll(".t-row").forEach(function(r) {
+        if (/ГОРИЗОНТ|ВЕРТИКАЛ|ШИРИН|ВЫСОТ/i.test(r.textContent)) r.remove();
+      });
+    }
+  }
+  removeOrientToggleCompletely();
+
+  if (typeof syncSettingsUI === "function") {
+    const _origSync = syncSettingsUI;
+    syncSettingsUI = function() {
+      removeOrientToggleCompletely();
+      try { _origSync.apply(this, arguments); } catch (e) {}
+    };
+  }
+
+  const st = document.getElementById("stage");
+  if (st && st.classList.contains("land") && typeof buildUI === "function") {
+    buildUI();
+  }
+
+  // В. Однострочное форматирование мест 4-10 в Таблице лидеров
+  function flattenLbRowsAfterTop3() {
+    const rows = document.querySelectorAll("#modal-leaders .lb-row");
+    rows.forEach(function(row, idx) {
+      if (idx >= 3) {
+        row.querySelectorAll("br").forEach(function(br) { br.replaceWith(" "); });
+      }
+    });
+  }
+  const lbModal = document.getElementById("modal-leaders");
+  if 
+Совпадений показано: 3
+
+============================================================
+ПОИСК: _origSync
+
+--- Найдено ---
+d("lbl-sum-yes");
+    if (sumYes) sumYes.innerHTML = "СУММА<br><span style=\"white-space:nowrap\">С 1-Й РУКИ:</span><br>ДА";
+
+    const sumNo = document.getElementById("lbl-sum-no");
+    if (sumNo) sumNo.innerHTML = "СУММА<br><span style=\"white-space:nowrap\">С 1-Й РУКИ:</span><br>НЕТ";
+  }
+
+  if (typeof syncSettingsUI === "function") {
+    const _origSync = syncSettingsUI;
+    syncSettingsUI = function() {
+      _origSync.apply(this, arguments);
+      formatSettingsLabels();
+    };
+  }
+  if (typeof fitStage === "function") {
+    const _origFit = fitStage;
+    fitStage = function() {
+      _origFit.apply(this, arguments);
+      const rLbl = document.getElementById("port-rnd-lbl");
+      const gLbl = document.getElementById("port-gt-lbl");
+      if (rLbl) rLbl.style.removeProperty("font-size");
+      if (gLbl) gLbl.style.removeProperty("font-size");
+    };
+  }
+  formatSettingsLabels();
+  setTimeout(formatSettingsLabels, 150);
+})();
+</script>
+<!-- TURBO_VISUAL_TWEAK_END -->
+<!-- TURBO_P
+
+--- Найдено ---
+ style=\"white-space:nowrap\">С 1-Й РУКИ:</span><br>ДА";
+
+    const sumNo = document.getElementById("lbl-sum-no");
+    if (sumNo) sumNo.innerHTML = "СУММА<br><span style=\"white-space:nowrap\">С 1-Й РУКИ:</span><br>НЕТ";
+  }
+
+  if (typeof syncSettingsUI === "function") {
+    const _origSync = syncSettingsUI;
+    syncSettingsUI = function() {
+      _origSync.apply(this, arguments);
+      formatSettingsLabels();
+    };
+  }
+  if (typeof fitStage === "function") {
+    const _origFit = fitStage;
+    fitStage = function() {
+      _origFit.apply(this, arguments);
+      const rLbl = document.getElementById("port-rnd-lbl");
+      const gLbl = document.getElementById("port-gt-lbl");
+      if (rLbl) rLbl.style.removeProperty("font-size");
+      if (gLbl) gLbl.style.removeProperty("font-size");
+    };
+  }
+  formatSettingsLabels();
+  setTimeout(formatSettingsLabels, 150);
+})();
+</script>
+<!-- TURBO_VISUAL_TWEAK_END -->
+<!-- TURBO_POLISH_V2_START -->
+<style>
+  /* 1. Имена игроков чуть меньше (чтобы 
+
+--- Найдено ---
+.remove();
+    }
+    const box = document.querySelector("#modal-settings .modal-box");
+    if (box) {
+      box.querySelectorAll(".t-row").forEach(function(r) {
+        if (/ГОРИЗОНТ|ВЕРТИКАЛ|ШИРИН|ВЫСОТ/i.test(r.textContent)) r.remove();
+      });
+    }
+  }
+  removeOrientToggleCompletely();
+
+  if (typeof syncSettingsUI === "function") {
+    const _origSync = syncSettingsUI;
+    syncSettingsUI = function() {
+      removeOrientToggleCompletely();
+      try { _origSync.apply(this, arguments); } catch (e) {}
+    };
+  }
+
+  const st = document.getElementById("stage");
+  if (st && st.classList.contains("land") && typeof buildUI === "function") {
+    buildUI();
+  }
+
+  // В. Однострочное форматирование мест 4-10 в Таблице лидеров
+  function flattenLbRowsAfterTop3() {
+    const rows = document.querySelectorAll("#modal-leaders .lb-row");
+    rows.forEach(function(row, idx) {
+      if (idx >= 3) {
+        row.querySelectorAll("br").forEach(function(br) { br.replaceWith(" "); });
+      }
+    });
+ 
+
+--- Найдено ---
+querySelectorAll(".t-row").forEach(function(r) {
+        if (/ГОРИЗОНТ|ВЕРТИКАЛ|ШИРИН|ВЫСОТ/i.test(r.textContent)) r.remove();
+      });
+    }
+  }
+  removeOrientToggleCompletely();
+
+  if (typeof syncSettingsUI === "function") {
+    const _origSync = syncSettingsUI;
+    syncSettingsUI = function() {
+      removeOrientToggleCompletely();
+      try { _origSync.apply(this, arguments); } catch (e) {}
+    };
+  }
+
+  const st = document.getElementById("stage");
+  if (st && st.classList.contains("land") && typeof buildUI === "function") {
+    buildUI();
+  }
+
+  // В. Однострочное форматирование мест 4-10 в Таблице лидеров
+  function flattenLbRowsAfterTop3() {
+    const rows = document.querySelectorAll("#modal-leaders .lb-row");
+    rows.forEach(function(row, idx) {
+      if (idx >= 3) {
+        row.querySelectorAll("br").forEach(function(br) { br.replaceWith(" "); });
+      }
+    });
+  }
+  const lbModal = document.getElementById("modal-leaders");
+  if (lbModal) {
+    new MutationObserver(flatten
+Совпадений показано: 4
+
+============================================================
+ПОИСК: syncSettingsUI = function
+
+--- Найдено ---
+    setCfg({ sumAnyHand: !getCfg().sumAnyHand });
+        if (typeof playKeySound === "function") playKeySound(false);
+        updateUI();
+        if (typeof refreshAll === "function") refreshAll();
+      }
+    });
+    box.insertBefore(row, btn);
+    updateUI();
+  }
+  if (typeof syncSettingsUI === "function") {
+    const orig = syncSettingsUI;
+    syncSettingsUI = function() { orig.apply(this, arguments); mount(); updateUI(); };
+  }
+  mount();
+  updateUI();
+})();
+</script>
+
+<!-- TURBO_CSS -->
+<style>
+  html, body, #root, #stage, #port-grid, #port-grid * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
+  html, body, #root, #stage { width: 100vw !important; height: 100vh !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
+  html, body, #splash { background: #0b0704 url("Zastavka.png") center center / 100% 100% no-repeat !important; }
+  #splash img { opacity: 0 !important; }
+  #splash-hint { position: fixed !important; l
+
+--- Найдено ---
+ОДА В ИГРУ</span>";
+  function hideOrientRow() {
+    const box = document.querySelector("#modal-settings .modal-box");
+    if (box) box.querySelectorAll(".t-row").forEach(function(r) { if (/ГОРИЗОНТ|ВЕРТИКАЛ|ШИРИН|ВЫСОТ/i.test(r.textContent)) r.style.display = "none"; });
+  }
+  if (typeof syncSettingsUI === "function") { const _s = syncSettingsUI; syncSettingsUI = function() { _s.apply(this, arguments); hideOrientRow(); }; }
+  hideOrientRow();
+  if (typeof closeSplash === "function") { const _c = closeSplash; closeSplash = function() { window.__killIntroNow(); return _c.apply(this, arguments); }; }
+  if (window.Android && typeof window.Android.exitApp === "function") { const _e = window.Android.exitApp.bind(window.Android); window.Android.exitApp = function() { window.__killIntroNow(); return _e.apply(this, arguments); }; }
+  document.addEventListener("click", function(e) { if (e.target.closest && e.target.closest("#sp-mute")) setTimeout(function() { if (typeof getCfg === "function" &&
+
+--- Найдено ---
+) sumYes.innerHTML = "СУММА<br><span style=\"white-space:nowrap\">С 1-Й РУКИ:</span><br>ДА";
+
+    const sumNo = document.getElementById("lbl-sum-no");
+    if (sumNo) sumNo.innerHTML = "СУММА<br><span style=\"white-space:nowrap\">С 1-Й РУКИ:</span><br>НЕТ";
+  }
+
+  if (typeof syncSettingsUI === "function") {
+    const _origSync = syncSettingsUI;
+    syncSettingsUI = function() {
+      _origSync.apply(this, arguments);
+      formatSettingsLabels();
+    };
+  }
+  if (typeof fitStage === "function") {
+    const _origFit = fitStage;
+    fitStage = function() {
+      _origFit.apply(this, arguments);
+      const rLbl = document.getElementById("port-rnd-lbl");
+      const gLbl = document.getElementById("port-gt-lbl");
+      if (rLbl) rLbl.style.removeProperty("font-size");
+      if (gLbl) gLbl.style.removeProperty("font-size");
+    };
+  }
+  formatSettingsLabels();
+  setTimeout(formatSettingsLabels, 150);
+})();
+</script>
+<!-- TURBO_VISUAL_TWEAK_END -->
+<!-- TURBO_POLISH_V2_START -->
+<style>
+  /* 
+
+--- Найдено ---
+ document.querySelector("#modal-settings .modal-box");
+    if (box) {
+      box.querySelectorAll(".t-row").forEach(function(r) {
+        if (/ГОРИЗОНТ|ВЕРТИКАЛ|ШИРИН|ВЫСОТ/i.test(r.textContent)) r.remove();
+      });
+    }
+  }
+  removeOrientToggleCompletely();
+
+  if (typeof syncSettingsUI === "function") {
+    const _origSync = syncSettingsUI;
+    syncSettingsUI = function() {
+      removeOrientToggleCompletely();
+      try { _origSync.apply(this, arguments); } catch (e) {}
+    };
+  }
+
+  const st = document.getElementById("stage");
+  if (st && st.classList.contains("land") && typeof buildUI === "function") {
+    buildUI();
+  }
+
+  // В. Однострочное форматирование мест 4-10 в Таблице лидеров
+  function flattenLbRowsAfterTop3() {
+    const rows = document.querySelectorAll("#modal-leaders .lb-row");
+    rows.forEach(function(row, idx) {
+      if (idx >= 3) {
+        row.querySelectorAll("br").forEach(function(br) { br.replaceWith(" "); });
+      }
+    });
+  }
+  const lbModal = document.ge
+Совпадений показано: 4
