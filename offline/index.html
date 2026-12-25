@@ -27,9 +27,11 @@
   if (!("serviceWorker" in navigator)) { go(); return; }
 
   var finished = false;
-  var timer = setTimeout(function(){ if (!finished) { finished = true; go(); } }, 1400);
-  navigator.serviceWorker.register("./sw.js").then(function(reg){
-    return reg.update().catch(function(){});
+  var timer = setTimeout(function(){ if (!finished) { finished = true; go(); } }, 7000);
+  navigator.serviceWorker.register("../sw.js", { scope: "../" }).then(function(reg){
+    return reg.update().catch(function(){}).then(function(){
+      return navigator.serviceWorker.ready.catch(function(){});
+    });
   }).catch(function(){}).then(function(){
     if (!finished) {
       finished = true;
