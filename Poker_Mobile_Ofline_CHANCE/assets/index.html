@@ -1621,17 +1621,20 @@ exitLeaderView = function() {
     _origAndroidOrient("portrait");
   }
 
-  // Б. Физически удаляем строку с тумблером ориентации ("ГОРИЗОНТ / ВЕРТИКАЛЬНАЯ") из Настроек
+  // Б. Скрываем строку ориентации, но сохраняем элементы в DOM:
+  // syncSettingsUI обращается к sw-orient и должен продолжать работать.
   function removeOrientToggleCompletely() {
     const sw = document.getElementById("sw-orient");
     if (sw) {
       const row = sw.closest(".t-row");
-      if (row) row.remove();
+      if (row) row.style.display = "none";
     }
     const box = document.querySelector("#modal-settings .modal-box");
     if (box) {
       box.querySelectorAll(".t-row").forEach(function(r) {
-        if (/ГОРИЗОНТ|ВЕРТИКАЛ|ШИРИН|ВЫСОТ/i.test(r.textContent)) r.remove();
+        if (/ГОРИЗОНТ|ВЕРТИКАЛ|ШИРИН|ВЫСОТ/i.test(r.textContent)) {
+          r.style.display = "none";
+        }
       });
     }
   }
