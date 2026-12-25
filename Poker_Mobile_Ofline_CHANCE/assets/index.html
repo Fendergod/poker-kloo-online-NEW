@@ -1627,13 +1627,13 @@ exitLeaderView = function() {
     const sw = document.getElementById("sw-orient");
     if (sw) {
       const row = sw.closest(".t-row");
-      if (row) row.style.display = "none";
+      if (row) row.style.setProperty("display", "none", "important");
     }
     const box = document.querySelector("#modal-settings .modal-box");
     if (box) {
       box.querySelectorAll(".t-row").forEach(function(r) {
         if (/ГОРИЗОНТ|ВЕРТИКАЛ|ШИРИН|ВЫСОТ/i.test(r.textContent)) {
-          r.style.display = "none";
+          r.style.setProperty("display", "none", "important");
         }
       });
     }
@@ -1643,8 +1643,8 @@ exitLeaderView = function() {
   if (typeof syncSettingsUI === "function") {
     const _origSync = syncSettingsUI;
     syncSettingsUI = function() {
-      removeOrientToggleCompletely();
       try { _origSync.apply(this, arguments); } catch (e) {}
+      removeOrientToggleCompletely();
     };
   }
 
