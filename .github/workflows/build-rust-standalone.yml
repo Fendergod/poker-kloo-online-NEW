@@ -1,0 +1,42 @@
+name: Build Poker KLOO Rust Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rust-standalone
+    paths:
+      - "rust-standalone/**"
+      - "offline/**"
+      - "online/**"
+      - "dice.ico"
+      - "icon-512.png"
+      - "manifest.json"
+      - "pisa.mp3"
+      - "super.png"
+      - ".github/workflows/build-rust-standalone.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build standalone EXE
+        run: cargo build --manifest-path rust-standalone/Cargo.toml --release
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Poker KLOO Rust EXE
+          path: rust-standalone/target/release/poker-kloo-rust.exe
+          if-no-files-found: error
+          retention-days: 30
