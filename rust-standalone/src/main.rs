@@ -276,7 +276,7 @@ fn is_https_url(raw: &str) -> bool {
 
 fn app_data_dir() -> Result<std::path::PathBuf, Box<dyn std::error::Error>> {
     let project = ProjectDirs::from("com", "fendergod", "PokerKlooRust")
-        .ok_or("unable to locate Windows application data directory")?;
+        .ok_or_else(|| std::io::Error::other("unable to locate Windows application data directory"))?;
     let path = project.data_local_dir().to_path_buf();
     fs::create_dir_all(&path)?;
     Ok(path)
@@ -301,7 +301,7 @@ fn start_local_server(
     let address = server
         .server_addr()
         .to_ip()
-        .ok_or("local server did not bind to an IP address")?;
+        .ok_or_else(|| std::io::Error::other("local server did not bind to an IP address"))?;
     fs::write(port_file, address.port().to_string())?;
 
     thread::spawn(move || {
