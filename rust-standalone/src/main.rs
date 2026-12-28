@@ -417,7 +417,7 @@ fn mime_type(path: &str) -> String {
     }
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let data_dir = app_data_dir()?;
 
     // Clear only WebView2 service-worker and Cache Storage data. Keep localStorage,
