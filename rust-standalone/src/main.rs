@@ -275,7 +275,7 @@ fn is_https_url(raw: &str) -> bool {
         .unwrap_or(false)
 }
 
-fn app_data_dir() -> Result<std::path::PathBuf, Box<dyn std::error::Error>> {
+fn app_data_dir() -> Result<std::path::PathBuf, Box<dyn std::error::Error + Send + Sync>> {
     let project = ProjectDirs::from("com", "fendergod", "PokerKlooRust")
         .ok_or_else(|| std::io::Error::other("unable to locate Windows application data directory"))?;
     let path = project.data_local_dir().to_path_buf();
