@@ -1,5 +1,6 @@
 name: Build Poker KLOO Rust Windows EXE
 # Standalone Rust build; does not publish or replace the web/Electron app.
+# Rebuild after the WebView background color compile correction.
 
 on:
   workflow_dispatch:
