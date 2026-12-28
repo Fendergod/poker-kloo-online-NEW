@@ -2,6 +2,12 @@ name: Package Poker KLOO Rust source
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - rust-standalone
+    paths:
+      - ".github/workflows/package-rust-source.yml"
+      - "rust-standalone/README-REBUILD-RU.md"
 
 permissions:
   contents: read
