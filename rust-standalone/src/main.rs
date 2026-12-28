@@ -184,7 +184,7 @@ impl ApplicationHandler<UserEvent> for App {
             self.web_context.as_mut().expect("WebView context missing"),
         )
         .with_url(&format!("{}/offline/tablet.html?v=59", self.origin))
-        .with_background_color(wry::RGBA(0, 0, 0, 255))
+        .with_background_color((0, 0, 0, 255))
         .with_initialization_script(BRIDGE_SCRIPT)
         .with_ipc_handler(move |request| {
             let message = request.body();
