@@ -1,0 +1,37 @@
+name: Package Poker KLOO Rust source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout isolated Rust branch
+        uses: actions/checkout@v4
+
+      - name: Generate dependency lockfile
+        run: cargo generate-lockfile --manifest-path rust-standalone/Cargo.toml
+
+      - name: Prepare source archive
+        shell: pwsh
+        run: |
+          $root = Join-Path $PWD "Poker-KLOO-Rust-Source"
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          Copy-Item "rust-standalone" $root -Recurse
+          Copy-Item "offline" $root -Recurse
+          Copy-Item "online" $root -Recurse
+          Copy-Item "dice.ico","icon-512.png","manifest.json","pisa.mp3","super.png" $root
+          Copy-Item "rust-standalone/README-REBUILD-RU.md" (Join-Path $root "BUILD-RU.md")
+          Compress-Archive -Path "$root/*" -DestinationPath "Poker-KLOO-Rust-Source.zip" -CompressionLevel Optimal
+
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Poker KLOO Rust Source
+          path: Poker-KLOO-Rust-Source.zip
+          if-no-files-found: error
+          retention-days: 90
