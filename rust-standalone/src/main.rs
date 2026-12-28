@@ -148,6 +148,7 @@ const BRIDGE_SCRIPT: &str = r#"
 enum UserEvent {
     ToggleFullscreen,
     Exit,
+    ShowWindow,
     OpenExternal(String),
 }
 
@@ -168,6 +169,7 @@ impl ApplicationHandler<UserEvent> for App {
 
         let attrs: WindowAttributes = Window::default_attributes()
             .with_title("Покер Онлайн")
+            .with_visible(false)
             .with_inner_size(LogicalSize::new(1440.0, 900.0))
             .with_min_inner_size(LogicalSize::new(960.0, 640.0));
 
@@ -185,6 +187,14 @@ impl ApplicationHandler<UserEvent> for App {
         )
         .with_url(&format!("{}/offline/tablet.html?v=59", self.origin))
         .with_background_color((0, 0, 0, 255))
+        .with_on_page_load_handler({
+            let proxy = self.proxy.clone();
+            move |event, _url| {
+                if matches!(event, wry::PageLoadEvent::Finished) {
+                    let _ = proxy.send_event(UserEvent::ShowWindow);
+                }
+            }
+        })
         .with_initialization_script(BRIDGE_SCRIPT)
         .with_ipc_handler(move |request| {
             let message = request.body();
@@ -250,6 +260,12 @@ impl ApplicationHandler<UserEvent> for App {
                 }
             }
             UserEvent::Exit => event_loop.exit(),
+            UserEvent::ShowWindow => {
+                if let Some(window) = &self.window {
+                    window.set_visible(true);
+                    window.focus_window();
+                }
+            }
             UserEvent::OpenExternal(url) => {
                 if is_https_url(&url) {
                     let _ = webbrowser::open(&url);
