@@ -1,4 +1,5 @@
 name: Build Poker KLOO Rust Windows EXE
+# Standalone Rust build; does not publish or replace the web/Electron app.
 
 on:
   workflow_dispatch:
