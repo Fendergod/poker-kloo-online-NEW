@@ -14,7 +14,7 @@ use winit::{
     application::ApplicationHandler,
     dpi::LogicalSize,
     event::WindowEvent,
-    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
+    event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy},
     window::{Fullscreen, Window, WindowAttributes},
 };
 use wry::{NewWindowResponse, WebContext, WebView, WebViewBuilder};
@@ -157,6 +157,7 @@ struct App {
     webview: Option<WebView>,
     web_context: Option<WebContext>,
     fullscreen: bool,
+    proxy: EventLoopProxy<UserEvent>,
 }
 
 impl ApplicationHandler<UserEvent> for App {
@@ -176,7 +177,7 @@ impl ApplicationHandler<UserEvent> for App {
 
         window.set_fullscreen(Some(Fullscreen::Borderless(None)));
 
-        let proxy = event_loop.create_proxy();
+        let proxy = self.proxy.clone();
         let origin_for_navigation = self.origin.clone();
 
         let mut builder = WebViewBuilder::new_with_web_context(
@@ -284,7 +285,7 @@ fn app_data_dir() -> Result<std::path::PathBuf, Box<dyn std::error::Error>> {
 
 fn start_local_server(
     data_dir: &Path,
-) -> Result<String, Box<dyn std::error::Error>> {
+) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
     let port_file = data_dir.join("server-port.txt");
     let preferred_port = fs::read_to_string(&port_file)
         .ok()
@@ -440,6 +441,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         webview: None,
         web_context: Some(web_context),
         fullscreen: true,
+        proxy: event_loop.create_proxy(),
     };
 
     event_loop.run_app(&mut app)?;
