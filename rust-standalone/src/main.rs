@@ -25,7 +25,7 @@ use wry::WebViewBuilderExtWindows;
 static OFFLINE: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/../offline");
 static ONLINE: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/../online");
 
-const DESKTOP_SCRIPT: &str = r#"<style id="poker-kloo-desktop-splash-style">
+const DESKTOP_SCRIPT: &str = r##"<style id="poker-kloo-desktop-splash-style">
 html.poker-kloo-desktop #sp-fs-btn {
   display: none !important;
   visibility: hidden !important;
@@ -118,7 +118,7 @@ html.poker-kloo-desktop #sp-fs-btn {
     }
   }, true);
 })();
-</script>"#;
+</script>"##;
 
 const BRIDGE_SCRIPT: &str = r#"
 (() => {
