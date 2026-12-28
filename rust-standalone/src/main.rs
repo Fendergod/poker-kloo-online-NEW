@@ -5,7 +5,6 @@ use include_dir::{include_dir, Dir};
 use percent_encoding::percent_decode_str;
 use std::{
     fs,
-    io,
     path::{Component, Path},
     thread,
 };
@@ -15,7 +14,7 @@ use winit::{
     application::ApplicationHandler,
     dpi::LogicalSize,
     event::WindowEvent,
-    event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy},
+    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
     window::{Fullscreen, Window, WindowAttributes},
 };
 use wry::{NewWindowResponse, WebContext, WebView, WebViewBuilder};
@@ -179,7 +178,6 @@ impl ApplicationHandler<UserEvent> for App {
 
         let proxy = event_loop.create_proxy();
         let origin_for_navigation = self.origin.clone();
-        let origin_for_new_window = self.origin.clone();
 
         let mut builder = WebViewBuilder::new_with_web_context(
             self.web_context.as_mut().expect("WebView context missing"),
@@ -217,7 +215,6 @@ impl ApplicationHandler<UserEvent> for App {
             if is_https_url(&raw_url) {
                 let _ = webbrowser::open(&raw_url);
             }
-            let _ = &origin_for_new_window;
             NewWindowResponse::Deny
         })
         .with_clipboard(true);
@@ -293,10 +290,13 @@ fn start_local_server(
         .ok()
         .and_then(|value| value.trim().parse::<u16>().ok());
 
-    let server = preferred_port
-        .and_then(|port| Server::http(format!("127.0.0.1:{port}")).ok())
-        .map(Ok)
-        .unwrap_or_else(|| Server::http("127.0.0.1:0"))?;
+    let server = match preferred_port {
+        Some(port) => match Server::http(format!("127.0.0.1:{port}")) {
+            Ok(server) => server,
+            Err(_) => Server::http("127.0.0.1:0")?,
+        },
+        None => Server::http("127.0.0.1:0")?,
+    };
 
     let address = server
         .server_addr()
@@ -368,13 +368,13 @@ fn handle_request(request: Request) {
     let is_head = request.method() == &Method::Head;
     let payload = if is_head { Vec::new() } else { body };
     let mut response = Response::from_data(payload).with_status_code(200);
-    if let Ok(header) = Header::from_bytes("Content-Type", content_type.as_bytes()) {
+    if let Ok(header) = Header::from_bytes(&b"Content-Type"[..], content_type.as_bytes()) {
         response.add_header(header);
     }
-    if let Ok(header) = Header::from_bytes("Cache-Control", b"no-store") {
+    if let Ok(header) = Header::from_bytes(&b"Cache-Control"[..], &b"no-store"[..]) {
         response.add_header(header);
     }
-    if let Ok(header) = Header::from_bytes("X-Content-Type-Options", b"nosniff") {
+    if let Ok(header) = Header::from_bytes(&b"X-Content-Type-Options"[..], &b"nosniff"[..]) {
         response.add_header(header);
     }
     let _ = request.respond(response);
